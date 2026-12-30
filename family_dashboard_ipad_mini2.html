@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>家庭生活 Dashboard</title>
+<style>
+:root{--ink:#24313a;--muted:#687780;--line:#dce4e7;--paper:#f4f7f6;--card:#fff;--blue:#e8f1f8;--green:#eaf3ed;--sand:#f7f0e5;--accent:#416b83}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{font-size:clamp(20px,3vw,28px);margin:0;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.clock{text-align:right;white-space:nowrap}
+#time{font-size:clamp(23px,4vw,34px);font-weight:700;font-variant-numeric:tabular-nums}
+#date{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:auto auto;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 8px rgba(30,50,60,.04);min-width:0}
+.calendar{grid-row:1 / span 2}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h2{font-size:16px;margin:0}
+.tag{font-size:11px;color:var(--muted);background:#f0f3f4;padding:5px 8px;border-radius:20px}
+.monthnav{display:flex;align-items:center;gap:8px}
+.monthnav button,.linkbtn,.smallbtn{border:0;border-radius:9px;background:#edf2f4;color:var(--ink);padding:8px 11px;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+#monthLabel{font-weight:700;min-width:100px;text-align:center}
+.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week div{text-align:center;color:var(--muted);font-size:11px;padding:7px 0}
+.day{min-height:42px;border-radius:9px;background:#f7f9f9;padding:5px;text-align:center;font-size:13px;position:relative}
+.day.muted{opacity:.28}
+.day.today{background:var(--blue);outline:2px solid #9dbbd0;font-weight:700}
+.day .dot{display:block;width:5px;height:5px;border-radius:50%;background:#668e73;margin:3px auto 0}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+.weather{background:linear-gradient(145deg,#f0f6f8,#fff)}
+.weatherbig{font-size:20px;font-weight:700;margin:6px 0}
+.weather p{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 12px}
+.recipe{background:linear-gradient(145deg,#fbf6ed,#fff)}
+.recipes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recipes a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.recipes span{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.footer{margin-top:12px;text-align:center;color:var(--muted);font-size:10px}
+@media(max-width:620px){.wrap{padding:10px}.grid{grid-template-columns:1fr;grid-template-rows:auto}.calendar{grid-row:auto}.day{min-height:36px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>FAMILY DASHBOARD</h1><div class="sub">家庭生活資訊中心 · 新竹市</div></div>
+ <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
+</header>
+<main class="grid">
+<section class="card calendar">
+ <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button></div></div>
+ <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+ <div class="days" id="days"></div>
+ <div class="note">月曆顯示日期與今天位置。點選下方按鈕可開啟 iPad 原生行事曆，查看實際 iCloud 家庭行程。</div>
+ <p><a class="linkbtn" href="calshow:">開啟 Apple 行事曆</a></p>
+</section>
+<section class="card weather">
+ <div class="cardhead"><h2>02｜新竹市天氣</h2><span class="tag">官方來源</span></div>
+ <div class="weatherbig">新竹市全區預報</div>
+ <p>查看最新氣溫、降雨機率、天氣概況與未來一週預報。此舊款 iPad 以開啟官方網頁為主，不在首頁嵌入即時資料。</p>
+ <a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">開啟中央氣象署新竹市預報</a>
+</section>
+<section class="card recipe">
+ <div class="cardhead"><h2>03｜家庭食譜</h2><span class="tag">PDF＋網頁</span></div>
+ <div class="recipes">
+  <a href="books://">📖 離線 PDF 食譜<span>在 Books 閱讀已匯入的食譜</span></a>
+  <a href="https://www.google.com/search?q=%E5%8F%B0%E7%81%A3%E5%AE%B6%E5%B8%B8%E8%8F%9C%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🍳 家常料理<span>搜尋家常菜食譜</span></a>
+  <a href="https://www.google.com/search?q=%E5%AE%B6%E5%B8%B8%E6%B9%AF%E5%93%81%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥣 湯品<span>搜尋湯品食譜</span></a>
+  <a href="https://www.google.com/search?q=%E5%B9%BC%E5%85%92%E5%AE%B6%E5%BA%AD%E6%96%99%E7%90%86%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥕 家庭／兒童料理<span>搜尋家庭料理靈感</span></a>
+ </div>
+ <div class="note">PDF 請先從 iPhone／電腦傳到 iPad，再用 Books 開啟。網頁連結需連網，網站版面可能隨時間改變。</div>
+</section>
+</main>
+<div class="footer">家庭 Dashboard 1.0 · 月曆日期依 iPad 本機時間更新 · 不會讀取或儲存 iCloud 行程</div>
+</div>
+<script>
+const now=new Date();let shown=new Date(now.getFullYear(),now.getMonth(),1);
+const daysEl=document.getElementById('days'), label=document.getElementById('monthLabel');
+function render(){
+ const y=shown.getFullYear(),m=shown.getMonth();
+ label.textContent=`${y} 年 ${m+1} 月`;
+ daysEl.innerHTML='';
+ const first=new Date(y,m,1).getDay(), count=new Date(y,m+1,0).getDate(), prevCount=new Date(y,m,0).getDate();
+ for(let i=0;i<42;i++){
+  let n,cls='day',date;
+  if(i<first){n=prevCount-first+i+1;cls+=' muted';date=new Date(y,m-1,n)}
+  else if(i>=first+count){n=i-first-count+1;cls+=' muted';date=new Date(y,m+1,n)}
+  else{n=i-first+1;date=new Date(y,m,n)}
+  if(date.toDateString()===new Date().toDateString())cls+=' today';
+  const cell=document.createElement('div');cell.className=cls;cell.textContent=n;
+  if(i>=first&&i<first+count&&date.toDateString()===new Date().toDateString()){const dot=document.createElement('i');dot.className='dot';cell.appendChild(dot)}
+  daysEl.appendChild(cell);
+ }
+}
+document.getElementById('prev').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
+document.getElementById('next').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
+function tick(){const d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
+render();tick();setInterval(tick,30000);
+</script>
+</body></html>
