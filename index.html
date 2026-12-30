@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f6f5">
-<title>Family Dashboard 2.4.3</title>
+<title>Family Dashboard 2.4.4</title>
 <style>
 :root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
 *{box-sizing:border-box}
@@ -97,7 +97,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .calendarbtn{padding:8px}.recipes a{padding:6px;font-size:10px}
 }
 
-/* Family Dashboard 2.4.3 — hybrid viewing + touch layout */
+/* Family Dashboard 2.4.4 — hybrid viewing + touch layout */
 @media(min-width:760px) and (orientation:landscape){
  .page{padding:10px 18px 7px}
  header{flex-basis:56px;margin-bottom:9px}
@@ -156,74 +156,55 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .recipes a{font-size:10px;padding:7px;min-height:50px}
 }
 
-/* Family Dashboard 2.4.3 — legacy iPad Safari calendar compatibility */
-@media (min-width:760px) and (orientation:landscape){
-  #days.days{
-    display:flex !important;
-    flex:0 0 246px !important;
-    height:246px !important;
-    min-height:246px !important;
-    max-height:246px !important;
-    flex-flow:row wrap !important;
-    align-content:flex-start !important;
-    justify-content:flex-start !important;
-    gap:0 !important;
-    margin:6px -2px 0 !important;
-    overflow:visible !important;
-  }
-  #days.days > .day{
-    display:flex !important;
-    box-sizing:border-box !important;
-    flex:0 0 calc((100% - 28px) / 7) !important;
-    width:calc((100% - 28px) / 7) !important;
-    height:37px !important;
-    min-height:37px !important;
-    max-height:37px !important;
-    margin:2px !important;
-    padding:2px !important;
-    font-size:15px !important;
-    line-height:1.1 !important;
-  }
-  #days.days > .day .todaylabel{font-size:9px !important}
-}
 
 
-/* Family Dashboard 2.4.3 — absolute-position calendar for legacy iPad Safari */
-@media (min-width:760px) and (orientation:landscape){
-  #days.days{
-    display:block !important;
-    position:relative !important;
-    flex:0 0 246px !important;
-    width:100% !important;
-    height:246px !important;
-    min-height:246px !important;
-    max-height:246px !important;
-    margin:6px 0 0 !important;
-    padding:0 !important;
-    overflow:visible !important;
-  }
-  #days.days > .day{
-    position:absolute !important;
-    display:flex !important;
-    box-sizing:border-box !important;
-    width:14.285714% !important;
-    height:37px !important;
-    min-height:37px !important;
-    max-height:37px !important;
-    margin:0 !important;
-    padding:2px !important;
-    font-size:15px !important;
-    line-height:1.1 !important;
-  }
-  #days.days > .day .todaylabel{font-size:9px !important}
+/* Family Dashboard 2.4.4 — table-based calendar for older iPad Safari */
+#days.days{
+  display:block !important;
+  flex:0 0 246px !important;
+  height:246px !important;
+  min-height:246px !important;
+  max-height:246px !important;
+  width:100% !important;
+  margin:6px 0 0 !important;
+  overflow:visible !important;
 }
+#days .calendar-table{
+  display:table !important;
+  width:100% !important;
+  height:246px !important;
+  table-layout:fixed !important;
+  border-collapse:separate !important;
+  border-spacing:4px 3px !important;
+}
+#days .calendar-table tr{display:table-row !important}
+#days .calendar-table td{
+  display:table-cell !important;
+  width:14.2857% !important;
+  height:37px !important;
+  padding:0 !important;
+  vertical-align:middle !important;
+}
+#days .calendar-table .day{
+  display:flex !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:37px !important;
+  min-height:37px !important;
+  max-height:37px !important;
+  margin:0 !important;
+  padding:2px !important;
+  font-size:15px !important;
+  line-height:1.1 !important;
+}
+#days .calendar-table .todaylabel{font-size:9px !important}
 
 </style>
 </head>
 <body>
 <div class="page">
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.4.3</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.4.4</div></div>
  <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
 </header>
 <main class="layout">
@@ -264,7 +245,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   </section>
  </div>
 </main>
-<div class="footer">家庭 Dashboard 2.4.3 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
+<div class="footer">家庭 Dashboard 2.4.4 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
 </div>
 <script>
 (function(){
@@ -273,25 +254,46 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  function pad(n){return String(n).padStart(2,'0')}
  function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
  function render(){
-  var y=shown.getFullYear(),m=shown.getMonth();label.textContent=y+' 年 '+(m+1)+' 月';daysEl.innerHTML='';
+  var y=shown.getFullYear(),m=shown.getMonth();
+  label.textContent=y+' 年 '+(m+1)+' 月';
+  daysEl.innerHTML='';
   var first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
+  var table=document.createElement('table');
+  table.className='calendar-table';
+  var tbody=document.createElement('tbody');
+  table.appendChild(tbody);
+  daysEl.appendChild(table);
   for(var i=0;i<42;i++){
+   if(i%7===0){
+    var row=document.createElement('tr');
+    tbody.appendChild(row);
+   }
    var n,cls='day',date;
    if(i<first){n=prevCount-first+i+1;cls+=' muted';date=new Date(y,m-1,n)}
    else if(i>=first+count){n=i-first-count+1;cls+=' muted';date=new Date(y,m+1,n)}
    else{n=i-first+1;date=new Date(y,m,n)}
    if(date.toDateString()===new Date().toDateString())cls+=' today';
    if(dateKey(date)===dateKey(selected))cls+=' selected';
-   var cell=document.createElement('button');cell.type='button';cell.className=cls;cell.appendChild(document.createTextNode(n));
-   if(date.toDateString()===new Date().toDateString()){var t=document.createElement('span');t.className='todaylabel';t.textContent='今天';cell.appendChild(t)}
-   cell.setAttribute('aria-label',dateKey(date));cell.onclick=(function(d){return function(){selected=d;document.getElementById('selectedLabel').textContent='已選日期：'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';if(d.getMonth()!==shown.getMonth())shown=new Date(d.getFullYear(),d.getMonth(),1);render()}})(date);
-   if(window.matchMedia && window.matchMedia('(min-width:760px) and (orientation:landscape)').matches){
-    cell.style.left=(i%7*100/7)+'%';
-    cell.style.top=(Math.floor(i/7)*41)+'px';
-    cell.style.width='14.285714%';
-    cell.style.height='37px';
+   var cell=document.createElement('button');
+   cell.type='button';
+   cell.className=cls;
+   cell.appendChild(document.createTextNode(n));
+   if(date.toDateString()===new Date().toDateString()){
+    var t=document.createElement('span');
+    t.className='todaylabel';
+    t.textContent='今天';
+    cell.appendChild(t);
    }
-   daysEl.appendChild(cell);
+   cell.setAttribute('aria-label',dateKey(date));
+   cell.onclick=(function(d){return function(){
+    selected=d;
+    document.getElementById('selectedLabel').textContent='已選日期：'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+    if(d.getMonth()!==shown.getMonth())shown=new Date(d.getFullYear(),d.getMonth(),1);
+    render();
+   }})(date);
+   var td=document.createElement('td');
+   td.appendChild(cell);
+   tbody.lastChild.appendChild(td);
   }
  }
  document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
