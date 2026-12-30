@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f6f5">
-<title>Family Dashboard 2.3</title>
+<title>Family Dashboard 2.4</title>
 <style>
 :root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
 *{box-sizing:border-box}
@@ -96,12 +96,62 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .day{height:35px}.week div{padding:3px 0}.calendarinfo p{font-size:10px}
  .calendarbtn{padding:8px}.recipes a{padding:6px;font-size:10px}
 }
+
+/* Family Dashboard 2.4 — hybrid viewing + touch layout */
+@media(min-width:760px) and (orientation:landscape){
+ .page{padding:10px 18px 7px}
+ header{flex-basis:56px;margin-bottom:9px}
+ h1{font-size:28px}
+ .subtitle{font-size:13px}
+ #time{font-size:38px}
+ #date{font-size:13px}
+ .layout{grid-template-columns:minmax(0,1.16fr) minmax(350px,.84fr);gap:13px}
+ .calendar{padding:14px}
+ .calendar .cardhead{margin-bottom:8px}
+ .calendar .week{flex:0 0 28px}
+ .calendar .days{flex:1;min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));gap:5px}
+ .calendar .day{height:auto;min-height:0;font-size:17px;border-radius:10px}
+ .calendar .todaylabel{font-size:10px}
+ .calendarbottom{padding-top:10px}
+ .calendarinfo{padding:11px 13px}
+ .calendarinfo strong{font-size:15px}
+ .calendarinfo p{font-size:12px;line-height:1.45;margin-bottom:8px}
+ .calendarbtn{min-height:42px;padding:11px;font-size:15px}
+ .hint{font-size:10px}
+ .side{grid-template-rows:minmax(120px,.86fr) minmax(190px,1.24fr) minmax(115px,.82fr);gap:11px}
+ .side>.card{padding:13px}
+ .side h2{font-size:17px}
+ .weatherbig{font-size:19px}
+ .weather p{font-size:12px;line-height:1.45}
+ .linkbtn{font-size:12px;padding:9px 11px;min-height:36px}
+ .listbox{padding:10px}
+ .listtitle{font-size:14px;margin-bottom:7px}
+ .addrow input{font-size:12px;padding:9px 8px;min-height:39px}
+ .addrow button{width:39px;flex-basis:39px;min-height:39px;font-size:21px}
+ .items{max-height:clamp(72px,12vh,104px);gap:4px}
+ .item{font-size:12px;min-height:27px;gap:7px}
+ .item input{width:18px;height:18px}
+ .del{font-size:17px;padding:2px 5px}
+ .recipes{gap:7px}
+ .recipes a{font-size:12px;padding:9px 8px;min-height:58px}
+ .recipes span{font-size:10px}
+ .footer{font-size:10px}
+}
+@media(min-width:760px) and (orientation:landscape) and (max-height:680px){
+ .calendar .day{font-size:15px}
+ .calendarinfo{padding:8px 10px}
+ .calendarinfo p{font-size:10px}
+ .side{grid-template-rows:minmax(105px,.86fr) minmax(165px,1.24fr) minmax(100px,.82fr)}
+ .listbox{padding:8px}
+ .item{font-size:11px}
+ .recipes a{font-size:10px;padding:7px;min-height:50px}
+}
 </style>
 </head>
 <body>
 <div class="page">
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.3</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.4</div></div>
  <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
 </header>
 <main class="layout">
@@ -142,7 +192,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   </section>
  </div>
 </main>
-<div class="footer">家庭 Dashboard 2.3 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
+<div class="footer">家庭 Dashboard 2.4 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
 </div>
 <script>
 (function(){
