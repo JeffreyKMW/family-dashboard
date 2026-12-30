@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f6f5">
-<title>Family Dashboard 2.4.2</title>
+<title>Family Dashboard 2.4.3</title>
 <style>
 :root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
 *{box-sizing:border-box}
@@ -97,7 +97,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .calendarbtn{padding:8px}.recipes a{padding:6px;font-size:10px}
 }
 
-/* Family Dashboard 2.4.2 — hybrid viewing + touch layout */
+/* Family Dashboard 2.4.3 — hybrid viewing + touch layout */
 @media(min-width:760px) and (orientation:landscape){
  .page{padding:10px 18px 7px}
  header{flex-basis:56px;margin-bottom:9px}
@@ -156,7 +156,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .recipes a{font-size:10px;padding:7px;min-height:50px}
 }
 
-/* Family Dashboard 2.4.2 — legacy iPad Safari calendar compatibility */
+/* Family Dashboard 2.4.3 — legacy iPad Safari calendar compatibility */
 @media (min-width:760px) and (orientation:landscape){
   #days.days{
     display:flex !important;
@@ -187,12 +187,43 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   #days.days > .day .todaylabel{font-size:9px !important}
 }
 
+
+/* Family Dashboard 2.4.3 — absolute-position calendar for legacy iPad Safari */
+@media (min-width:760px) and (orientation:landscape){
+  #days.days{
+    display:block !important;
+    position:relative !important;
+    flex:0 0 246px !important;
+    width:100% !important;
+    height:246px !important;
+    min-height:246px !important;
+    max-height:246px !important;
+    margin:6px 0 0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  #days.days > .day{
+    position:absolute !important;
+    display:flex !important;
+    box-sizing:border-box !important;
+    width:14.285714% !important;
+    height:37px !important;
+    min-height:37px !important;
+    max-height:37px !important;
+    margin:0 !important;
+    padding:2px !important;
+    font-size:15px !important;
+    line-height:1.1 !important;
+  }
+  #days.days > .day .todaylabel{font-size:9px !important}
+}
+
 </style>
 </head>
 <body>
 <div class="page">
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.4.2</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.4.3</div></div>
  <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
 </header>
 <main class="layout">
@@ -233,7 +264,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   </section>
  </div>
 </main>
-<div class="footer">家庭 Dashboard 2.4.1 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
+<div class="footer">家庭 Dashboard 2.4.3 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
 </div>
 <script>
 (function(){
@@ -254,6 +285,12 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    var cell=document.createElement('button');cell.type='button';cell.className=cls;cell.appendChild(document.createTextNode(n));
    if(date.toDateString()===new Date().toDateString()){var t=document.createElement('span');t.className='todaylabel';t.textContent='今天';cell.appendChild(t)}
    cell.setAttribute('aria-label',dateKey(date));cell.onclick=(function(d){return function(){selected=d;document.getElementById('selectedLabel').textContent='已選日期：'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';if(d.getMonth()!==shown.getMonth())shown=new Date(d.getFullYear(),d.getMonth(),1);render()}})(date);
+   if(window.matchMedia && window.matchMedia('(min-width:760px) and (orientation:landscape)').matches){
+    cell.style.left=(i%7*100/7)+'%';
+    cell.style.top=(Math.floor(i/7)*41)+'px';
+    cell.style.width='14.285714%';
+    cell.style.height='37px';
+   }
    daysEl.appendChild(cell);
   }
  }
