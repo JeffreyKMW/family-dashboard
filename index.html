@@ -2,112 +2,197 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f3f6f5">
-<title>家庭 Dashboard 2.0</title>
+<meta name="theme-color" content="#f2f6f5">
+<title>Family Dashboard 2.2</title>
 <style>
-:root{--ink:#23323a;--muted:#667780;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78}
+:root{
+  --ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;
+  --card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;
+  --accent:#365f78;--rose:#f5eef2;--shadow:0 3px 12px rgba(30,50,60,.045)
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-h1{font-size:27px;margin:0;letter-spacing:.04em}
-.sub{color:var(--muted);font-size:12px;margin-top:4px}
+button,input{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 20px 12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}
+h1{font-size:clamp(22px,3vw,30px);margin:0;letter-spacing:.04em;font-weight:850}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
 .clock{text-align:right;white-space:nowrap}
-#time{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
-#date{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1.45fr 1fr;grid-template-rows:auto auto;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 8px rgba(30,50,60,.04);min-width:0}
+#time{font-size:clamp(28px,4vw,38px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#date{font-size:13px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);grid-template-rows:auto auto;gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
 .calendar{grid-row:1 / span 2}
 .cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-h2{font-size:16px;margin:0}
-.tag{font-size:11px;color:var(--muted);background:#f0f3f4;padding:5px 8px;border-radius:20px;white-space:nowrap}
+h2{font-size:17px;margin:0;font-weight:780}
+.tag{font-size:11px;color:var(--muted);background:#f0f3f4;padding:6px 9px;border-radius:20px;white-space:nowrap}
 .monthnav{display:flex;align-items:center;gap:8px}
-.monthnav button,.linkbtn,.smallbtn{border:0;border-radius:10px;background:#eaf0f2;color:var(--ink);padding:10px 13px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
-#monthLabel{font-weight:700;min-width:108px;text-align:center;font-size:15px}
-.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.week div{text-align:center;color:var(--muted);font-size:12px;padding:8px 0}
-.day{min-height:48px;border-radius:9px;background:#f7f9f9;padding:7px 4px;text-align:center;font-size:14px;position:relative}
-.day.muted{opacity:.28}
-.day.today{background:#dcebf5;outline:2px solid #9dbbd0;font-weight:700}
-.day.today:after{content:"今天";display:block;font-size:9px;color:#365f78;margin-top:2px}
-.calendarintro{background:var(--blue);border-radius:12px;padding:12px;margin-top:13px}
-.calendarintro strong{display:block;font-size:14px;margin-bottom:4px}
+.monthnav button,.action,.smallbtn{border:0;border-radius:10px;background:#eaf0f2;color:var(--ink);padding:9px 13px;font-size:14px;font-weight:650;cursor:pointer}
+#monthLabel{font-weight:750;min-width:112px;text-align:center;font-size:16px}
+.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week div{text-align:center;color:var(--muted);font-size:13px;padding:8px 0}
+.day{min-height:54px;border-radius:10px;background:#f7f9f9;padding:8px 4px;text-align:center;font-size:15px;position:relative;border:1px solid transparent;cursor:pointer;color:var(--ink)}
+.day.muted{opacity:.3}
+.day.today{background:#dcebf5;border-color:#9dbbd0;font-weight:800}
+.day.selected{outline:2px solid var(--accent);outline-offset:-2px;background:#e7f0f5}
+.day .todaylabel{display:block;font-size:10px;color:var(--accent);margin-top:2px}
+.calendarintro{background:var(--blue);border-radius:13px;padding:13px;margin-top:14px}
+.calendarintro strong{display:block;font-size:15px;margin-bottom:5px}
 .calendarintro p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
-.calendarbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:11px;padding:13px 12px;text-decoration:none;font-size:15px;font-weight:600}
+.calendarbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:11px;padding:13px 12px;text-decoration:none;font-size:15px;font-weight:700}
 .calendarhint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}
+.side{display:grid;grid-template-rows:auto auto;gap:13px}
 .weather{background:linear-gradient(145deg,#f0f6f8,#fff)}
-.weatherbig{font-size:20px;font-weight:700;margin:6px 0}
+.weatherbig{font-size:20px;font-weight:800;margin:4px 0 6px}
 .weather p{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 12px}
+.weatherlinks{display:flex;gap:8px;flex-wrap:wrap}
+.linkbtn{display:inline-block;text-decoration:none;background:#eaf0f2;color:var(--ink);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700}
+.lists{background:linear-gradient(145deg,#f3f7f2,#fff)}
+.listcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.listbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+.listtitle{font-size:14px;font-weight:800;margin-bottom:8px}
+.addrow{display:flex;gap:6px;margin-bottom:8px}
+.addrow input{min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 8px;font-size:13px;background:#fbfcfc;color:var(--ink)}
+.addrow button{border:0;border-radius:8px;background:var(--accent);color:#fff;padding:0 11px;font-size:18px;font-weight:700}
+.items{display:flex;flex-direction:column;gap:6px;max-height:148px;overflow:auto}
+.item{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.35;padding:5px 2px;border-bottom:1px solid #f0f3f4}
+.item input{width:16px;height:16px;accent-color:var(--accent);flex:0 0 auto}
+.item span{flex:1;overflow-wrap:anywhere}
+.item.done span{text-decoration:line-through;color:#94a1a7}
+.del{border:0;background:transparent;color:#84939a;padding:2px 4px;font-size:16px}
+.empty{font-size:11px;color:#94a1a7;padding:5px 0}
 .recipe{background:linear-gradient(145deg,#fbf6ed,#fff)}
-.recipes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.recipes a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
-.recipes span{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.recipes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.recipes a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px;font-size:13px;font-weight:700}
+.recipes span{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px;line-height:1.35}
 .footer{margin-top:12px;text-align:center;color:var(--muted);font-size:10px;line-height:1.5}
-@media(max-width:620px){.wrap{padding:10px}.grid{grid-template-columns:1fr;grid-template-rows:auto}.calendar{grid-row:auto}.day{min-height:42px}.card{padding:12px}h1{font-size:21px}#time{font-size:27px}}
+@media(max-width:700px){
+ .wrap{padding:10px}.grid{grid-template-columns:1fr;grid-template-rows:auto}.calendar{grid-row:auto}
+ .day{min-height:43px}.card{padding:12px}h1{font-size:21px}#time{font-size:27px}
+ .side{grid-template-rows:auto auto}.recipes{grid-template-columns:1fr 1fr}
+ .listcols{grid-template-columns:1fr 1fr}
+}
+@media(max-height:760px) and (min-width:701px){
+ .wrap{padding-top:10px}.card{padding:12px}.day{min-height:46px}.calendarintro{margin-top:10px;padding:10px}
+ .grid{gap:10px}.side{gap:10px}.items{max-height:112px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="sub">家庭生活資訊中心 · 新竹市 · 2.0</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="sub">家庭生活資訊中心 · 新竹市 · 2.2</div></div>
  <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
 </header>
 <main class="grid">
-<section class="card calendar">
- <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button></div></div>
- <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
- <div class="days" id="days"></div>
- <div class="calendarintro">
-  <strong>夫妻共用 iCloud 行事曆</strong>
-  <p>家庭行程由你和太太在各自 iPhone 更新，iCloud 會同步到這台 iPad。點下面按鈕查看真實行程。</p>
-  <a class="calendarbtn" href="calshow:">開啟 Apple 行事曆　›</a>
-  <div class="calendarhint">上方月曆只顯示日期與今天位置，不會在網頁內顯示 iCloud 活動內容。真實行程請以 Apple 行事曆為準。</div>
+ <section class="card calendar">
+  <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button></div></div>
+  <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+  <div class="days" id="days"></div>
+  <div class="calendarintro">
+   <strong id="selectedLabel">夫妻共用 iCloud 行事曆</strong>
+   <p>選取日期可先確認要查看的日子；實際家庭行程仍由你和太太在各自 iPhone 的 Apple 行事曆更新，透過 iCloud 同步。</p>
+   <a class="calendarbtn" href="calshow:">開啟 Apple 行事曆　›</a>
+   <div class="calendarhint">此網頁不讀取或儲存私人 iCloud 行程。點擊上方日期不會自動篩選 Apple 行事曆內容。</div>
+  </div>
+ </section>
+ <div class="side">
+  <section class="card weather">
+   <div class="cardhead"><h2>02｜新竹市天氣</h2><span class="tag">中央氣象署</span></div>
+   <div class="weatherbig">新竹市天氣資訊</div>
+   <p>即時氣溫、降雨機率與逐時預報請以中央氣象署最新資料為準。本版不顯示未經查證的即時數值。</p>
+   <div class="weatherlinks">
+    <a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">新竹市預報 ↗</a>
+    <a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">降雨與一週預報 ↗</a>
+   </div>
+  </section>
+  <section class="card lists">
+   <div class="cardhead"><h2>03｜家庭生活清單</h2><span class="tag">本機儲存</span></div>
+   <div class="listcols">
+    <div class="listbox">
+     <div class="listtitle">☑ 家庭待辦</div>
+     <form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form>
+     <div class="items" id="tasks"></div>
+    </div>
+    <div class="listbox">
+     <div class="listtitle">🛒 採買清單</div>
+     <form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form>
+     <div class="items" id="shopping"></div>
+    </div>
+   </div>
+   <div class="calendarhint">待辦與採買資料只保存在目前這台裝置的瀏覽器，不會自動同步到夫妻的 iPhone。請勿用作唯一備份。</div>
+  </section>
  </div>
-</section>
-<section class="card weather">
- <div class="cardhead"><h2>02｜新竹市天氣</h2><span class="tag">中央氣象署</span></div>
- <div class="weatherbig">新竹市全區預報</div>
- <p>查看最新氣溫、降雨機率、天氣概況與未來一週預報。為確保資訊正確，請由官方網站查看即時資料。</p>
- <a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank">開啟新竹市天氣預報</a>
-</section>
-<section class="card recipe">
- <div class="cardhead"><h2>03｜家庭食譜</h2><span class="tag">PDF＋網頁</span></div>
- <div class="recipes">
-  <a href="books://">📖 離線 PDF 食譜<span>在 Books 閱讀已匯入的食譜</span></a>
-  <a href="https://www.google.com/search?q=%E5%8F%B0%E7%81%A3%E5%AE%B6%E5%B8%B8%E8%8F%9C%E9%A3%9F%E8%AD%9C" target="_blank">🍳 家常料理<span>搜尋家常菜食譜</span></a>
-  <a href="https://www.google.com/search?q=%E5%AE%B6%E5%B8%B8%E6%B9%AF%E5%93%81%E9%A3%9F%E8%AD%9C" target="_blank">🥣 湯品<span>搜尋湯品食譜</span></a>
-  <a href="https://www.google.com/search?q=%E5%B9%BC%E5%85%92%E5%AE%B6%E5%BA%AD%E6%96%99%E7%90%86%E9%A3%9F%E8%AD%9C" target="_blank">🥕 家庭／兒童料理<span>搜尋家庭料理靈感</span></a>
- </div>
- <div class="calendarhint">PDF 請先存入 iPad 的 Books；網頁食譜需要連線。</div>
-</section>
+ <section class="card recipe">
+  <div class="cardhead"><h2>04｜家庭食譜</h2><span class="tag">PDF＋網頁</span></div>
+  <div class="recipes">
+   <a href="books://">📖 離線 PDF 食譜<span>在 Books 閱讀已匯入的食譜</span></a>
+   <a href="https://www.google.com/search?q=%E5%8F%B0%E7%81%A3%E5%AE%B6%E5%B8%B8%E8%8F%9C%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🍳 家常料理<span>搜尋家常菜食譜</span></a>
+   <a href="https://www.google.com/search?q=%E5%AE%B6%E5%B8%B8%E6%B9%AF%E5%93%81%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥣 湯品<span>搜尋湯品食譜</span></a>
+   <a href="https://www.google.com/search?q=%E5%B9%BC%E5%85%92%E5%AE%B6%E5%BA%AD%E6%96%99%E7%90%86%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥕 家庭／兒童料理<span>搜尋家庭料理靈感</span></a>
+  </div>
+  <div class="calendarhint">PDF 請先存入 iPad 的 Books；網頁食譜需要連線。</div>
+ </section>
 </main>
-<div class="footer">家庭 Dashboard 2.0 · 家庭行程保留在 Apple iCloud · 本網頁不讀取或儲存私人行程</div>
+<div class="footer">家庭 Dashboard 2.2 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
 </div>
 <script>
-var now=new Date();var shown=new Date(now.getFullYear(),now.getMonth(),1);
-var daysEl=document.getElementById('days'),label=document.getElementById('monthLabel');
-function render(){
- var y=shown.getFullYear(),m=shown.getMonth();
- label.textContent=y+' 年 '+(m+1)+' 月';
- daysEl.innerHTML='';
- var first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
- for(var i=0;i<42;i++){
-  var n,cls='day',date;
-  if(i<first){n=prevCount-first+i+1;cls+=' muted';date=new Date(y,m-1,n);}
-  else if(i>=first+count){n=i-first-count+1;cls+=' muted';date=new Date(y,m+1,n);}
-  else{n=i-first+1;date=new Date(y,m,n);}
-  if(date.toDateString()===new Date().toDateString()){cls+=' today';}
-  var cell=document.createElement('div');cell.className=cls;cell.appendChild(document.createTextNode(n));
-  daysEl.appendChild(cell);
+(function(){
+ var now=new Date(),shown=new Date(now.getFullYear(),now.getMonth(),1),selected=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ var daysEl=document.getElementById('days'),label=document.getElementById('monthLabel');
+ function pad(n){return String(n).padStart(2,'0')}
+ function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+ function render(){
+  var y=shown.getFullYear(),m=shown.getMonth();
+  label.textContent=y+' 年 '+(m+1)+' 月';daysEl.innerHTML='';
+  var first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
+  for(var i=0;i<42;i++){
+   var n,cls='day',date;
+   if(i<first){n=prevCount-first+i+1;cls+=' muted';date=new Date(y,m-1,n)}
+   else if(i>=first+count){n=i-first-count+1;cls+=' muted';date=new Date(y,m+1,n)}
+   else{n=i-first+1;date=new Date(y,m,n)}
+   if(date.toDateString()===new Date().toDateString())cls+=' today';
+   if(dateKey(date)===dateKey(selected))cls+=' selected';
+   var cell=document.createElement('button');cell.type='button';cell.className=cls;cell.appendChild(document.createTextNode(n));
+   if(date.toDateString()===new Date().toDateString()){var t=document.createElement('span');t.className='todaylabel';t.textContent='今天';cell.appendChild(t)}
+   cell.setAttribute('aria-label',dateKey(date));cell.onclick=(function(d){return function(){selected=d;document.getElementById('selectedLabel').textContent='已選日期：'+date.getFullYear()+'年'+(date.getMonth()+1)+'月'+date.getDate()+'日';if(d.getMonth()!==shown.getMonth())shown=new Date(d.getFullYear(),d.getMonth(),1);render()}})(date);
+   daysEl.appendChild(cell);
+  }
  }
-}
-document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();};
-document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();};
-function tick(){var d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}
-render();tick();setInterval(tick,30000);
+ document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
+ document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
+ function tick(){var d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
+ tick();setInterval(tick,30000);render();
+
+ var storageOK=true;
+ function load(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){storageOK=false;return []}}
+ function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){storageOK=false;alert('目前瀏覽器無法儲存資料，請檢查 Safari 儲存空間或隱私設定。')}}
+ function drawList(key,targetId){
+  var data=load(key),target=document.getElementById(targetId);target.innerHTML='';
+  if(!data.length){var empty=document.createElement('div');empty.className='empty';empty.textContent='目前沒有項目';target.appendChild(empty);return}
+  data.forEach(function(item,index){
+   var row=document.createElement('div');row.className='item'+(item.done?' done':'');
+   var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!item.done;cb.setAttribute('aria-label','完成 '+item.text);
+   cb.onchange=function(){var a=load(key);a[index].done=cb.checked;save(key,a);drawList(key,targetId)};
+   var text=document.createElement('span');text.textContent=item.text;
+   var del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.setAttribute('aria-label','刪除 '+item.text);
+   del.onclick=function(){var a=load(key);a.splice(index,1);save(key,a);drawList(key,targetId)};
+   row.appendChild(cb);row.appendChild(text);row.appendChild(del);target.appendChild(row);
+  });
+ }
+ function bindForm(formId,inputId,key,targetId){
+  document.getElementById(formId).onsubmit=function(e){e.preventDefault();var input=document.getElementById(inputId),value=input.value.trim();if(!value)return;
+   var data=load(key);data.push({text:value,done:false});save(key,data);input.value='';drawList(key,targetId);input.blur()
+  };
+  drawList(key,targetId);
+ }
+ bindForm('taskForm','taskInput','family-dashboard-22-tasks','tasks');
+ bindForm('shopForm','shopInput','family-dashboard-22-shopping','shopping');
+})();
 </script>
 </body>
 </html>
