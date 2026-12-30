@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f6f5">
-<title>Family Dashboard 2.5.1</title>
+<title>Family Dashboard 2.6.0</title>
 <style>
 :root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
 *{box-sizing:border-box}
@@ -28,6 +28,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 .tag{font-size:10px;color:var(--muted);background:#f0f3f4;padding:5px 8px;border-radius:18px;white-space:nowrap}
 .monthnav{display:flex;align-items:center;gap:7px}
 .monthnav button{width:32px;height:32px;border:0;border-radius:9px;background:#eaf0f2;color:var(--ink);font-size:18px;font-weight:700}
+.monthnav .todayBtn{width:auto;padding:0 9px;font-size:11px;font-weight:750;background:#e8f1eb;color:#315c45}
 #monthLabel{font-size:15px;font-weight:800;min-width:105px;text-align:center}
 .week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .week div{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 5px}
@@ -50,6 +51,9 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 .listcols{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .listbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
 .listtitle{font-size:13px;font-weight:850;margin-bottom:6px}
+.listmeta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:-2px 0 5px;color:var(--muted);font-size:9px}
+.listmeta button{border:0;background:transparent;color:var(--accent);font-size:9px;font-weight:750;padding:2px 0}
+.listmeta button:disabled{opacity:.35}
 .addrow{display:flex;gap:5px;margin-bottom:5px}
 .addrow input{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 7px;font-size:11px;background:#fbfcfc;color:var(--ink)}
 .addrow button{width:32px;flex:0 0 32px;border:0;border-radius:7px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
@@ -97,7 +101,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  .calendarbtn{padding:8px}.recipes a{padding:6px;font-size:10px}
 }
 
-/* Family Dashboard 2.5.1 — hybrid viewing + touch layout */
+/* Family Dashboard 2.6.0 — hybrid viewing + touch layout */
 @media(min-width:760px) and (orientation:landscape){
  .page{padding:10px 18px 7px}
  header{flex-basis:56px;margin-bottom:9px}
@@ -158,7 +162,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 
 
 
-/* Family Dashboard 2.5.1 — table-based calendar for older iPad Safari */
+/* Family Dashboard 2.6.0 — table-based calendar for older iPad Safari */
 #days.days{
   display:block !important;
   flex:0 0 246px !important;
@@ -200,7 +204,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 #days .calendar-table .todaylabel{font-size:9px !important}
 
 
-/* Family Dashboard 2.5.1 — iPad landscape Safari layout stabilization */
+/* Family Dashboard 2.6.0 — iPad landscape Safari layout stabilization */
 @media (min-width:760px) and (orientation:landscape){
   html,body{
     height:auto !important;
@@ -256,13 +260,13 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 }
 
 
-/* Family Dashboard 2.5.1 — selected-date handoff */
+/* Family Dashboard 2.6.0 — selected-date handoff */
 .dateactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
 .dateactions button{appearance:none;border:1px solid #cbd9df;background:#fff;color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .dateactions span{font-size:10px;color:var(--muted)}
 
 
-/* Family Dashboard 2.5.1 — visible manual-copy fallback for older iPad Safari */
+/* Family Dashboard 2.6.0 — visible manual-copy fallback for older iPad Safari */
 .manual-copy{margin-top:7px;padding:7px 8px;background:#fff;border:1px solid #cbd9df;border-radius:8px}
 .manual-copy[hidden]{display:none !important}
 .manual-copy label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
@@ -273,12 +277,12 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 <body>
 <div class="page">
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.5.1</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.6.0</div></div>
  <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
 </header>
 <main class="layout">
  <section class="card calendar">
-  <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button></div></div>
+  <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button><button id="todayBtn" class="todayBtn" type="button">今天</button></div></div>
   <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
   <div class="days" id="days"></div>
   <div class="calendarbottom"><div class="calendarinfo">
@@ -303,8 +307,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   <section class="card lists">
    <div class="cardhead"><h2>03｜家庭生活清單</h2><span class="tag">本機儲存</span></div>
    <div class="listcols">
-    <div class="listbox"><div class="listtitle">☑ 家庭待辦</div><form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form><div class="items" id="tasks"></div></div>
-    <div class="listbox"><div class="listtitle">🛒 採買清單</div><form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form><div class="items" id="shopping"></div></div>
+    <div class="listbox"><div class="listtitle">☑ 家庭待辦</div><div class="listmeta"><span id="taskCount">尚無項目</span><button type="button" id="clearTasks" disabled>清除已完成</button></div><form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form><div class="items" id="tasks"></div></div>
+    <div class="listbox"><div class="listtitle">🛒 採買清單</div><div class="listmeta"><span id="shopCount">尚無項目</span><button type="button" id="clearShopping" disabled>清除已完成</button></div><form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form><div class="items" id="shopping"></div></div>
    </div>
    <div class="hint">待辦與採買資料保存在目前裝置的瀏覽器，不會自動同步至夫妻 iPhone；重要資料請另行備份。</div>
   </section>
@@ -319,7 +323,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   </section>
  </div>
 </main>
-<div class="footer">家庭 Dashboard 2.5.1 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
+<div class="footer">家庭 Dashboard 2.6.0 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
 </div>
 <script>
 (function(){
@@ -374,6 +378,10 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  }
  document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
  document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
+ document.getElementById('todayBtn').onclick=function(){
+  var d=new Date();selected=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  shown=new Date(d.getFullYear(),d.getMonth(),1);render();
+ };
  document.getElementById('copyDateBtn').onclick=function(){
   var value=selected.getFullYear()+'/'+pad(selected.getMonth()+1)+'/'+pad(selected.getDate());
   var status=document.getElementById('copyDateStatus');
@@ -400,6 +408,12 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){alert('目前瀏覽器無法儲存資料，請檢查 Safari 儲存空間或隱私設定。')}}
  function drawList(key,targetId){
   var data=load(key),target=document.getElementById(targetId);target.innerHTML='';
+  var done=data.filter(function(item){return !!item.done}).length;
+  var countId=targetId==='tasks'?'taskCount':'shopCount';
+  var clearId=targetId==='tasks'?'clearTasks':'clearShopping';
+  var count=document.getElementById(countId),clear=document.getElementById(clearId);
+  count.textContent=data.length ? ('共 '+data.length+' 項 · 已完成 '+done+' 項') : '尚無項目';
+  clear.disabled=done===0;
   if(!data.length){var empty=document.createElement('div');empty.className='empty';empty.textContent='目前沒有項目';target.appendChild(empty);return}
   data.forEach(function(item,index){
    var row=document.createElement('div');row.className='item'+(item.done?' done':'');
@@ -418,6 +432,14 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  // Keep the exact 2.2 storage keys so existing items remain visible after upgrade.
  bindForm('taskForm','taskInput','family-dashboard-22-tasks','tasks');
  bindForm('shopForm','shopInput','family-dashboard-22-shopping','shopping');
+ document.getElementById('clearTasks').onclick=function(){
+  var data=load('family-dashboard-22-tasks').filter(function(item){return !item.done});
+  save('family-dashboard-22-tasks',data);drawList('family-dashboard-22-tasks','tasks');
+ };
+ document.getElementById('clearShopping').onclick=function(){
+  var data=load('family-dashboard-22-shopping').filter(function(item){return !item.done});
+  save('family-dashboard-22-shopping',data);drawList('family-dashboard-22-shopping','shopping');
+ };
 })();
 </script>
 </body>
