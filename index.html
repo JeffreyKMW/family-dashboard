@@ -272,13 +272,25 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 .manual-copy label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
 .manual-copy input{display:block;width:100%;box-sizing:border-box;border:1px solid #aebfc8;border-radius:6px;background:#f8fbfc;color:var(--ink);padding:9px 10px;font-size:16px;font-weight:750;letter-spacing:.03em;-webkit-user-select:text;user-select:text}
 
+
+/* 2.7.0 authentication gate */
+.auth-panel{max-width:440px;margin:7vh auto 18px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.auth-panel h2{font-size:20px;margin-bottom:8px}.auth-panel p{font-size:13px;color:var(--muted);line-height:1.55}
+.auth-panel input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;font-size:16px;margin:8px 0}
+.auth-panel button{width:100%;border:0;border-radius:9px;background:var(--accent);color:white;padding:13px;font-weight:750}
+.auth-status{font-size:12px;min-height:20px;margin-top:10px;color:var(--accent)}
+.auth-user{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.auth-user button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;color:var(--ink);font-size:11px}
+[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
-<div class="page">
+<section id="authPanel" class="auth-panel" hidden><h2>Family Dashboard 登入</h2><p>輸入你的 Email，我們會寄送一次性登入連結。登入後才會進入家庭 Dashboard。</p><form id="authForm"><input id="authEmail" type="email" autocomplete="email" required placeholder="Email 地址" aria-label="Email 地址"><button type="submit" id="authSubmit">寄送登入連結</button></form><div id="authStatus" class="auth-status" role="status" aria-live="polite"></div></section>
+<div class="page" id="dashboardPage" hidden>
 <header>
- <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.6.0</div></div>
- <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div></div>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.7.0</div></div>
+ <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div><div class="auth-user"><span id="authUserEmail"></span><button type="button" id="signOutBtn">登出</button></div></div>
 </header>
 <main class="layout">
  <section class="card calendar">
@@ -313,17 +325,17 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    <div class="hint">待辦與採買資料保存在目前裝置的瀏覽器，不會自動同步至夫妻 iPhone；重要資料請另行備份。</div>
   </section>
   <section class="card recipe">
-   <div class="cardhead"><h2>04｜家庭食譜</h2><span class="tag">PDF＋網頁</span></div>
+   <div class="cardhead"><h2>04｜個人清單</h2><span class="tag">個人規劃</span></div>
    <div class="recipes">
-    <a href="books://">📖 離線 PDF 食譜<span>在 Books 閱讀已匯入食譜</span></a>
-    <a href="https://www.google.com/search?q=%E5%8F%B0%E7%81%A3%E5%AE%B6%E5%B8%B8%E8%8F%9C%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🍳 家常料理<span>搜尋家常菜食譜</span></a>
-    <a href="https://www.google.com/search?q=%E5%AE%B6%E5%B8%B8%E6%B9%AF%E5%93%81%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥣 湯品<span>搜尋湯品食譜</span></a>
-    <a href="https://www.google.com/search?q=%E5%B9%BC%E5%85%92%E5%AE%B6%E5%BA%AD%E6%96%99%E7%90%86%E9%A3%9F%E8%AD%9C" target="_blank" rel="noopener">🥕 家庭／兒童料理<span>搜尋家庭料理靈感</span></a>
+    <a href="#personal-todo" id="personalTodoLink">☑ 個人待辦<span>只顯示本人項目</span></a>
+    <a href="#personal-shopping" id="personalShopLink">🛒 個人採買<span>私人採買清單</span></a>
+    <a href="#personal-plan" id="personalPlanLink">🗓 個人規劃<span>個人計畫與提醒</span></a>
+    <a href="#account" id="accountLink">👤 帳號設定<span>登入帳號與同步狀態</span></a>
    </div>
   </section>
  </div>
 </main>
-<div class="footer">家庭 Dashboard 2.6.0 · 家庭行程保留在 Apple iCloud · 待辦與採買清單僅儲存於本機瀏覽器</div>
+<div class="footer">家庭 Dashboard 2.7.0 · Apple 行事曆保持原有使用方式</div>
 </div>
 <script>
 (function(){
@@ -442,5 +454,52 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  };
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL='https://nicnllmqvzmourcnblua.supabase.co';
+ const SUPABASE_KEY='sb_publishable_FLaVYq9a71CnnexidUd0CA_HnKZbolV';
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const panel=document.getElementById('authPanel'), page=document.getElementById('dashboardPage');
+ const status=document.getElementById('authStatus'), email=document.getElementById('authEmail');
+ const redirectUrl=window.location.origin+window.location.pathname;
+ function showSignedOut(message){
+   panel.hidden=false;page.hidden=true;
+   if(message)status.textContent=message;
+ }
+ function showSignedIn(user){
+   panel.hidden=true;page.hidden=false;
+   document.getElementById('authUserEmail').textContent=user.email||'已登入';
+ }
+ document.getElementById('authForm').addEventListener('submit',async function(e){
+   e.preventDefault();
+   const value=email.value.trim();
+   if(!value)return;
+   const button=document.getElementById('authSubmit');
+   button.disabled=true;button.textContent='寄送中…';status.textContent='';
+   try{
+     const {error}=await client.auth.signInWithOtp({email:value,options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}});
+     if(error)throw error;
+     status.textContent='登入連結已送出。請到信箱收信，並在同一裝置開啟連結。';
+   }catch(err){status.textContent='寄送失敗：'+(err.message||'請稍後再試');}
+   finally{button.disabled=false;button.textContent='重新寄送登入連結';}
+ });
+ document.getElementById('signOutBtn').addEventListener('click',async function(){
+   const {error}=await client.auth.signOut();
+   if(error){alert('登出失敗：'+error.message);return;}
+   showSignedOut('已登出。');
+ });
+ client.auth.onAuthStateChange(function(event,session){
+   if(session&&session.user)showSignedIn(session.user);
+   else showSignedOut();
+ });
+ client.auth.getSession().then(function(result){
+   if(result.data.session&&result.data.session.user)showSignedIn(result.data.session.user);
+   else showSignedOut();
+ });
+})();
+</script>
+
 </body>
 </html>
