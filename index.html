@@ -552,8 +552,18 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   const sb=window.fdSupabase;
   const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',currentUser.id).limit(1);
   if(error){status('讀取家庭資料失敗：'+error.message);return}
-  if(!data||!data.length){$('householdSetup').hidden=false;$('householdTools').hidden=true;return}
-  householdId=data[0].household_id;$('householdSetup').hidden=true;$('householdTools').hidden=false;
+  $('householdTools').hidden=false;
+  if(!data||!data.length){
+   householdId=null;
+   $('householdSetup').hidden=false;
+   $('createInviteBtn').disabled=true;$('inviteEmailInput').disabled=true;$('generatedInvite').disabled=true;$('copyInviteBtn').disabled=true;$('importLegacyBtn').disabled=true;
+   document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=true);
+   dataStatus('目前尚未加入家庭；個人清單可先使用。建立家庭或接受邀請後即可啟用共用清單。');
+   await refreshLists();return;
+  }
+  householdId=data[0].household_id;$('householdSetup').hidden=true;
+  $('createInviteBtn').disabled=false;$('inviteEmailInput').disabled=false;$('generatedInvite').disabled=false;$('copyInviteBtn').disabled=false;$('importLegacyBtn').disabled=false;
+  document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=false);
   await refreshLists();
  }
  $('createHouseholdBtn').onclick=async()=>{
@@ -575,6 +585,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  };
  $('copyInviteBtn').onclick=async()=>{const v=$('generatedInvite').value;if(!v)return;try{await navigator.clipboard.writeText(v);dataStatus('邀請碼已複製。')}catch(e){$('generatedInvite').select();dataStatus('請長按邀請碼欄位複製。')}};
  async function addItem(scope,type,inputId){
+  if(scope==='shared'&&!householdId){dataStatus('請先建立家庭空間或加入配偶的家庭。');return}
   const title=$(inputId).value.trim();if(!title)return;
   const row={scope,list_type:type,title,owner_id:currentUser.id,household_id:scope==='shared'?householdId:null};
   const {error}=await window.fdSupabase.from('list_items').insert(row);
@@ -591,6 +602,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   if(localStorage.getItem(flag)==='yes'){dataStatus('這個帳號已經執行過舊清單匯入。');return}
   let tasks=[],shopping=[];
   try{tasks=JSON.parse(localStorage.getItem('family-dashboard-22-tasks')||'[]');shopping=JSON.parse(localStorage.getItem('family-dashboard-22-shopping')||'[]')}catch(e){dataStatus('舊清單格式無法讀取，原資料未變更。');return}
+  if(!householdId){dataStatus('請先建立家庭空間，才能匯入家庭共用清單。');return}
   const rows=[...tasks.map(x=>({scope:'shared',list_type:'todo',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId})),...shopping.map(x=>({scope:'shared',list_type:'shopping',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId}))].filter(x=>x.title);
   if(!rows.length){dataStatus('本機舊清單沒有項目可匯入；原資料仍保留。');localStorage.setItem(flag,'yes');return}
   if(!confirm('將 '+rows.length+' 個本機項目匯入家庭共用雲端清單？原本機資料會保留，不會刪除。'))return;
@@ -602,8 +614,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   const sb=window.fdSupabase;
   const {data,error}=await sb.from('list_items').select('id,scope,list_type,title,is_completed,owner_id').order('created_at',{ascending:true});
   if(error){dataStatus('清單讀取失敗：'+error.message);return}
-  renderItems('shared','todo','sharedTodoItems',data);
-  renderItems('shared','shopping','sharedShopItems',data);
+  if(householdId){renderItems('shared','todo','sharedTodoItems',data);renderItems('shared','shopping','sharedShopItems',data);}
   renderItems('personal','todo','personalTodoItems',data);
   renderItems('personal','shopping','personalShopItems',data);
   renderItems('personal','planning','personalPlanItems',data);
