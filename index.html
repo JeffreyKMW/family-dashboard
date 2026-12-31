@@ -347,11 +347,11 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   <div class="remote-row"><input id="generatedInvite" readonly placeholder="邀請碼會顯示在這裡"><button type="button" id="copyInviteBtn">複製</button></div>
   <div class="remote-row"><button type="button" id="importLegacyBtn">將本機舊清單匯入家庭雲端</button></div>
   <div class="remote-columns">
-   <div class="remote-list"><h4>家庭共用待辦</h4><div class="remote-row"><input id="sharedTodoInput" placeholder="新增家庭待辦"><button id="addSharedTodo" type="button">新增</button></div><div id="sharedTodoItems"></div></div>
-   <div class="remote-list"><h4>家庭共用採買</h4><div class="remote-row"><input id="sharedShopInput" placeholder="新增採買項目"><button id="addSharedShop" type="button">新增</button></div><div id="sharedShopItems"></div></div>
-   <div class="remote-list"><h4>我的個人待辦</h4><div class="remote-row"><input id="personalTodoInput" placeholder="新增個人待辦"><button id="addPersonalTodo" type="button">新增</button></div><div id="personalTodoItems"></div></div>
-   <div class="remote-list"><h4>我的個人採買</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
-   <div class="remote-list"><h4>我的個人規劃</h4><div class="remote-row"><input id="personalPlanInput" placeholder="新增個人規劃"><button id="addPersonalPlan" type="button">新增</button></div><div id="personalPlanItems"></div></div>
+   <div class="remote-list" id="shared-todo"><h4>家庭共用待辦</h4><div class="remote-row"><input id="sharedTodoInput" placeholder="新增家庭待辦"><button id="addSharedTodo" type="button">新增</button></div><div id="sharedTodoItems"></div></div>
+   <div class="remote-list" id="shared-shopping"><h4>家庭共用採買</h4><div class="remote-row"><input id="sharedShopInput" placeholder="新增採買項目"><button id="addSharedShop" type="button">新增</button></div><div id="sharedShopItems"></div></div>
+   <div class="remote-list" id="personal-todo"><h4>我的個人待辦</h4><div class="remote-row"><input id="personalTodoInput" placeholder="新增個人待辦"><button id="addPersonalTodo" type="button">新增</button></div><div id="personalTodoItems"></div></div>
+   <div class="remote-list" id="personal-shopping"><h4>我的個人採買</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
+   <div class="remote-list" id="personal-plan"><h4>我的個人規劃</h4><div class="remote-row"><input id="personalPlanInput" placeholder="新增個人規劃"><button id="addPersonalPlan" type="button">新增</button></div><div id="personalPlanItems"></div></div>
   </div>
   <div class="remote-status" id="remoteDataStatus">家庭成員及資料依 Supabase 權限同步。</div>
  </div>
