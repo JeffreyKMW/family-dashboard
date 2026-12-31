@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f6f5">
-<title>Family Dashboard 2.6.0</title>
+<title>Family Dashboard 2.7.0</title>
 <style>
 :root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
 *{box-sizing:border-box}
@@ -345,11 +345,13 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  <div id="householdTools" hidden>
   <div class="remote-row"><input id="inviteEmailInput" type="email" placeholder="配偶的 Email"><button type="button" id="createInviteBtn">產生邀請碼</button></div>
   <div class="remote-row"><input id="generatedInvite" readonly placeholder="邀請碼會顯示在這裡"><button type="button" id="copyInviteBtn">複製</button></div>
+  <div class="remote-row"><button type="button" id="importLegacyBtn">將本機舊清單匯入家庭雲端</button></div>
   <div class="remote-columns">
    <div class="remote-list"><h4>家庭共用待辦</h4><div class="remote-row"><input id="sharedTodoInput" placeholder="新增家庭待辦"><button id="addSharedTodo" type="button">新增</button></div><div id="sharedTodoItems"></div></div>
    <div class="remote-list"><h4>家庭共用採買</h4><div class="remote-row"><input id="sharedShopInput" placeholder="新增採買項目"><button id="addSharedShop" type="button">新增</button></div><div id="sharedShopItems"></div></div>
    <div class="remote-list"><h4>我的個人待辦</h4><div class="remote-row"><input id="personalTodoInput" placeholder="新增個人待辦"><button id="addPersonalTodo" type="button">新增</button></div><div id="personalTodoItems"></div></div>
-   <div class="remote-list"><h4>我的個人採買／規劃</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買或規劃"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
+   <div class="remote-list"><h4>我的個人採買</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
+   <div class="remote-list"><h4>我的個人規劃</h4><div class="remote-row"><input id="personalPlanInput" placeholder="新增個人規劃"><button id="addPersonalPlan" type="button">新增</button></div><div id="personalPlanItems"></div></div>
   </div>
   <div class="remote-status" id="remoteDataStatus">家庭成員及資料依 Supabase 權限同步。</div>
  </div>
@@ -583,6 +585,19 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  $('addSharedShop').onclick=()=>addItem('shared','shopping','sharedShopInput');
  $('addPersonalTodo').onclick=()=>addItem('personal','todo','personalTodoInput');
  $('addPersonalShop').onclick=()=>addItem('personal','shopping','personalShopInput');
+ $('addPersonalPlan').onclick=()=>addItem('personal','planning','personalPlanInput');
+ $('importLegacyBtn').onclick=async()=>{
+  const flag='fd27-imported-'+householdId+'-'+currentUser.id;
+  if(localStorage.getItem(flag)==='yes'){dataStatus('這個帳號已經執行過舊清單匯入。');return}
+  let tasks=[],shopping=[];
+  try{tasks=JSON.parse(localStorage.getItem('family-dashboard-22-tasks')||'[]');shopping=JSON.parse(localStorage.getItem('family-dashboard-22-shopping')||'[]')}catch(e){dataStatus('舊清單格式無法讀取，原資料未變更。');return}
+  const rows=[...tasks.map(x=>({scope:'shared',list_type:'todo',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId})),...shopping.map(x=>({scope:'shared',list_type:'shopping',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId}))].filter(x=>x.title);
+  if(!rows.length){dataStatus('本機舊清單沒有項目可匯入；原資料仍保留。');localStorage.setItem(flag,'yes');return}
+  if(!confirm('將 '+rows.length+' 個本機項目匯入家庭共用雲端清單？原本機資料會保留，不會刪除。'))return;
+  const {error}=await window.fdSupabase.from('list_items').insert(rows);
+  if(error){dataStatus('匯入失敗：'+error.message+'；本機資料未變更。');return}
+  localStorage.setItem(flag,'yes');dataStatus('已匯入 '+rows.length+' 個項目。本機舊資料仍保留。');await refreshLists();
+ };
  async function refreshLists(){
   const sb=window.fdSupabase;
   const {data,error}=await sb.from('list_items').select('id,scope,list_type,title,is_completed,owner_id').order('created_at',{ascending:true});
@@ -591,6 +606,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   renderItems('shared','shopping','sharedShopItems',data);
   renderItems('personal','todo','personalTodoItems',data);
   renderItems('personal','shopping','personalShopItems',data);
+  renderItems('personal','planning','personalPlanItems',data);
  }
  function renderItems(scope,type,targetId,data){
   const target=$(targetId);target.innerHTML='';
