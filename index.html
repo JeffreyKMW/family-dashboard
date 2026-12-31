@@ -283,6 +283,18 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 .auth-user button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;color:var(--ink);font-size:11px}
 [hidden]{display:none!important}
 
+
+.remote-area{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.remote-area h3{font-size:13px;margin:0 0 8px}.remote-row{display:flex;gap:6px;margin:7px 0;flex-wrap:wrap}
+.remote-row input{flex:1;min-width:120px;border:1px solid var(--line);border-radius:7px;padding:9px;font-size:13px}
+.remote-row button,.remote-item button{border:0;border-radius:7px;padding:8px 10px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+.remote-columns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.remote-list{border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.remote-list h4{font-size:12px;margin:0 0 6px}.remote-item{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f2;font-size:12px}
+.remote-item span{flex:1;overflow-wrap:anywhere}.remote-item input{width:16px;height:16px}
+.remote-status{font-size:11px;color:var(--muted);min-height:18px;margin-top:5px}
+@media(max-width:759px){.remote-columns{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -322,7 +334,26 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
     <div class="listbox"><div class="listtitle">☑ 家庭待辦</div><div class="listmeta"><span id="taskCount">尚無項目</span><button type="button" id="clearTasks" disabled>清除已完成</button></div><form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form><div class="items" id="tasks"></div></div>
     <div class="listbox"><div class="listtitle">🛒 採買清單</div><div class="listmeta"><span id="shopCount">尚無項目</span><button type="button" id="clearShopping" disabled>清除已完成</button></div><form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form><div class="items" id="shopping"></div></div>
    </div>
-   <div class="hint">待辦與採買資料保存在目前裝置的瀏覽器，不會自動同步至夫妻 iPhone；重要資料請另行備份。</div>
+   <div class="hint">雲端資料需登入後使用；舊版本機清單仍保留在此裝置，尚未自動搬移。</div>
+<div class="remote-area" id="remoteArea">
+ <h3>雲端家庭／個人清單</h3>
+ <div id="householdSetup">
+  <div class="remote-row"><button type="button" id="createHouseholdBtn">建立家庭空間</button></div>
+  <div class="remote-row"><input id="inviteTokenInput" placeholder="輸入配偶提供的邀請碼"><button type="button" id="acceptInviteBtn">接受邀請</button></div>
+  <div class="remote-status" id="remoteStatus">登入後可建立家庭空間，或輸入邀請碼加入配偶建立的家庭。</div>
+ </div>
+ <div id="householdTools" hidden>
+  <div class="remote-row"><input id="inviteEmailInput" type="email" placeholder="配偶的 Email"><button type="button" id="createInviteBtn">產生邀請碼</button></div>
+  <div class="remote-row"><input id="generatedInvite" readonly placeholder="邀請碼會顯示在這裡"><button type="button" id="copyInviteBtn">複製</button></div>
+  <div class="remote-columns">
+   <div class="remote-list"><h4>家庭共用待辦</h4><div class="remote-row"><input id="sharedTodoInput" placeholder="新增家庭待辦"><button id="addSharedTodo" type="button">新增</button></div><div id="sharedTodoItems"></div></div>
+   <div class="remote-list"><h4>家庭共用採買</h4><div class="remote-row"><input id="sharedShopInput" placeholder="新增採買項目"><button id="addSharedShop" type="button">新增</button></div><div id="sharedShopItems"></div></div>
+   <div class="remote-list"><h4>我的個人待辦</h4><div class="remote-row"><input id="personalTodoInput" placeholder="新增個人待辦"><button id="addPersonalTodo" type="button">新增</button></div><div id="personalTodoItems"></div></div>
+   <div class="remote-list"><h4>我的個人採買／規劃</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買或規劃"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
+  </div>
+  <div class="remote-status" id="remoteDataStatus">家庭成員及資料依 Supabase 權限同步。</div>
+ </div>
+</div>
   </section>
   <section class="card recipe">
    <div class="cardhead"><h2>04｜個人清單</h2><span class="tag">個人規劃</span></div>
@@ -460,7 +491,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 (function(){
  const SUPABASE_URL='https://nicnllmqvzmourcnblua.supabase.co';
  const SUPABASE_KEY='sb_publishable_FLaVYq9a71CnnexidUd0CA_HnKZbolV';
- const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); window.fdSupabase=client;
  const panel=document.getElementById('authPanel'), page=document.getElementById('dashboardPage');
  const status=document.getElementById('authStatus'), email=document.getElementById('authEmail');
  const redirectUrl=window.location.origin+window.location.pathname;
@@ -498,6 +529,85 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    if(result.data.session&&result.data.session.user)showSignedIn(result.data.session.user);
    else showSignedOut();
  });
+})();
+</script>
+
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ let householdId=null, currentUser=null;
+ function status(t){$('remoteStatus').textContent=t}
+ function dataStatus(t){$('remoteDataStatus').textContent=t}
+ async function init(){
+  const sb=window.fdSupabase;if(!sb)return;
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('remoteArea').hidden=true;return}
+  currentUser=session.user;$('remoteArea').hidden=false;
+  await loadHousehold();
+ }
+ async function loadHousehold(){
+  const sb=window.fdSupabase;
+  const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',currentUser.id).limit(1);
+  if(error){status('讀取家庭資料失敗：'+error.message);return}
+  if(!data||!data.length){$('householdSetup').hidden=false;$('householdTools').hidden=true;return}
+  householdId=data[0].household_id;$('householdSetup').hidden=true;$('householdTools').hidden=false;
+  await refreshLists();
+ }
+ $('createHouseholdBtn').onclick=async()=>{
+  const {data,error}=await window.fdSupabase.rpc('create_household',{household_name:'我們的家庭'});
+  if(error){status('建立失敗：'+error.message);return}
+  status('家庭空間已建立。接著輸入配偶 Email 產生邀請碼。');await loadHousehold();
+ };
+ $('acceptInviteBtn').onclick=async()=>{
+  const token=$('inviteTokenInput').value.trim();if(!token){status('請先輸入邀請碼。');return}
+  const {data,error}=await window.fdSupabase.rpc('accept_household_invite',{p_token:token});
+  if(error){status('加入失敗：'+error.message);return}
+  householdId=data;status('已加入家庭空間。');await loadHousehold();
+ };
+ $('createInviteBtn').onclick=async()=>{
+  const email=$('inviteEmailInput').value.trim();if(!email){dataStatus('請輸入配偶 Email。');return}
+  const {data,error}=await window.fdSupabase.rpc('create_household_invite',{p_household_id:householdId,p_email:email});
+  if(error){dataStatus('產生邀請碼失敗：'+error.message);return}
+  $('generatedInvite').value=data;dataStatus('邀請碼已產生，請安全傳給配偶；僅限指定 Email，7 天內有效。');
+ };
+ $('copyInviteBtn').onclick=async()=>{const v=$('generatedInvite').value;if(!v)return;try{await navigator.clipboard.writeText(v);dataStatus('邀請碼已複製。')}catch(e){$('generatedInvite').select();dataStatus('請長按邀請碼欄位複製。')}};
+ async function addItem(scope,type,inputId){
+  const title=$(inputId).value.trim();if(!title)return;
+  const row={scope,list_type:type,title,owner_id:currentUser.id,household_id:scope==='shared'?householdId:null};
+  const {error}=await window.fdSupabase.from('list_items').insert(row);
+  if(error){dataStatus('新增失敗：'+error.message);return}
+  $(inputId).value='';await refreshLists();
+ }
+ $('addSharedTodo').onclick=()=>addItem('shared','todo','sharedTodoInput');
+ $('addSharedShop').onclick=()=>addItem('shared','shopping','sharedShopInput');
+ $('addPersonalTodo').onclick=()=>addItem('personal','todo','personalTodoInput');
+ $('addPersonalShop').onclick=()=>addItem('personal','shopping','personalShopInput');
+ async function refreshLists(){
+  const sb=window.fdSupabase;
+  const {data,error}=await sb.from('list_items').select('id,scope,list_type,title,is_completed,owner_id').order('created_at',{ascending:true});
+  if(error){dataStatus('清單讀取失敗：'+error.message);return}
+  renderItems('shared','todo','sharedTodoItems',data);
+  renderItems('shared','shopping','sharedShopItems',data);
+  renderItems('personal','todo','personalTodoItems',data);
+  renderItems('personal','shopping','personalShopItems',data);
+ }
+ function renderItems(scope,type,targetId,data){
+  const target=$(targetId);target.innerHTML='';
+  const rows=data.filter(x=>x.scope===scope&&x.list_type===type&&(scope!=='personal'||x.owner_id===currentUser.id));
+  rows.forEach(item=>{
+   const row=document.createElement('div');row.className='remote-item';
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!item.is_completed;
+   cb.onchange=async()=>{const {error}=await window.fdSupabase.from('list_items').update({is_completed:cb.checked}).eq('id',item.id);if(error)dataStatus('更新失敗：'+error.message);else await refreshLists()};
+   const label=document.createElement('span');label.textContent=item.title;if(item.is_completed)label.style.textDecoration='line-through';
+   const del=document.createElement('button');del.type='button';del.textContent='刪除';
+   del.onclick=async()=>{const {error}=await window.fdSupabase.from('list_items').delete().eq('id',item.id);if(error)dataStatus('刪除失敗：'+error.message);else await refreshLists()};
+   row.append(cb,label,del);target.append(row);
+  });
+  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='目前沒有項目';target.append(e)}
+ }
+ window.fdRefreshLists=refreshLists;
+ window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{$('remoteArea').hidden=true}});
 })();
 </script>
 
