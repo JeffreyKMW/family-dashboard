@@ -329,14 +329,14 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    <div class="weatherlinks"><a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">新竹市預報 ↗</a><a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">降雨與一週預報 ↗</a></div>
   </section>
   <section class="card lists">
-   <div class="cardhead"><h2>03｜家庭生活清單</h2><span class="tag">本機儲存</span></div>
-   <div class="listcols">
+   <div class="cardhead"><h2>03｜家庭生活清單</h2><span class="tag">雲端同步</span></div>
+   <div class="listcols" hidden aria-hidden="true">
     <div class="listbox"><div class="listtitle">☑ 家庭待辦</div><div class="listmeta"><span id="taskCount">尚無項目</span><button type="button" id="clearTasks" disabled>清除已完成</button></div><form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form><div class="items" id="tasks"></div></div>
     <div class="listbox"><div class="listtitle">🛒 採買清單</div><div class="listmeta"><span id="shopCount">尚無項目</span><button type="button" id="clearShopping" disabled>清除已完成</button></div><form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form><div class="items" id="shopping"></div></div>
    </div>
-   <div class="hint">雲端資料需登入後使用；舊版本機清單仍保留在此裝置，尚未自動搬移。</div>
+   <div class="hint">家庭清單與個人清單登入後使用並同步；舊版本機資料會保留，需由你確認後匯入，不會自動刪除。</div>
 <div class="remote-area" id="remoteArea">
- <h3>雲端家庭／個人清單</h3>
+ <h3>家庭與個人清單</h3>
  <div id="householdSetup">
   <div class="remote-row"><button type="button" id="createHouseholdBtn">建立家庭空間</button></div>
   <div class="remote-row"><input id="inviteTokenInput" placeholder="輸入配偶提供的邀請碼"><button type="button" id="acceptInviteBtn">接受邀請</button></div>
