@@ -538,14 +538,26 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- let householdId=null, currentUser=null;
+ let householdId=null, currentUser=null, realtimeChannel=null;
  function status(t){$('remoteStatus').textContent=t}
+ function startRealtime(){
+  const sb=window.fdSupabase;
+  if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
+  realtimeChannel=sb.channel('family-list-sync-'+currentUser.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'list_items'},function(){
+    if(currentUser)refreshLists();
+   })
+   .subscribe(function(state){
+    if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')dataStatus('即時同步連線中斷；重新整理頁面可重新連線。');
+   });
+ }
  function dataStatus(t){$('remoteDataStatus').textContent=t}
  async function init(){
   const sb=window.fdSupabase;if(!sb)return;
   const {data:{session}}=await sb.auth.getSession();
   if(!session){$('remoteArea').hidden=true;return}
   currentUser=session.user;$('remoteArea').hidden=false;
+  startRealtime();
   await loadHousehold();
  }
  async function loadHousehold(){
@@ -634,7 +646,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='目前沒有項目';target.append(e)}
  }
  window.fdRefreshLists=refreshLists;
- window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{$('remoteArea').hidden=true}});
+ window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{if(realtimeChannel){window.fdSupabase.removeChannel(realtimeChannel);realtimeChannel=null;}currentUser=null;householdId=null;$('remoteArea').hidden=true}});
 })();
 </script>
 
