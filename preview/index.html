@@ -383,10 +383,23 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   var createButton=document.getElementById('createHouseholdBtn');
   var acceptButton=document.getElementById('acceptInviteBtn');
   var inviteInput=document.getElementById('inviteTokenInput');
-  if(statusNode)statusNode.textContent='R6 前端診斷：HTML 內嵌 JavaScript 已執行，正在等待家庭登入初始化。';
+  if(statusNode)statusNode.textContent='R8 前端診斷：監聽主程式錯誤…';
+  window.addEventListener('error',function(ev){
+   var msg='R8 JavaScript 錯誤：'+(ev.message||'未知錯誤');
+   if(statusNode)statusNode.textContent=msg;
+  });
+  window.addEventListener('unhandledrejection',function(ev){
+   var reason=ev.reason&&ev.reason.message?ev.reason.message:String(ev.reason||'未知錯誤');
+   if(statusNode)statusNode.textContent='R8 非同步錯誤：'+reason;
+  });
   if(createButton)createButton.disabled=true;
   if(acceptButton)acceptButton.disabled=true;
   if(inviteInput)inviteInput.disabled=true;
+  setTimeout(function(){
+   if(statusNode && statusNode.textContent.indexOf('R8 前端診斷：監聽主程式錯誤')===0){
+    statusNode.textContent='R8 診斷：主同步程式沒有更新狀態；可能尚未執行或初始化中斷。';
+   }
+  },2500);
  })();
  </script>
  <div id="householdTools" hidden>
