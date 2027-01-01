@@ -799,6 +799,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  }
  window.fdRefreshLists=refreshLists;
  window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{initSeq++;if(realtimeChannel){window.fdSupabase.removeChannel(realtimeChannel);realtimeChannel=null;}currentUser=null;householdId=null;$('remoteArea').hidden=true}});
+ // Explicitly initialize on page load; do not rely only on an auth-state event.
+ init();
 })();
 </script>
 
