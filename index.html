@@ -329,6 +329,12 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    <p>家庭行程仍由夫妻各自在 iPhone 的 Apple 行事曆更新，透過 iCloud 同步。這裡可先選日期，再複製日期到行事曆搜尋；本網頁不讀取私人行程。</p>
    <a class="calendarbtn" href="calshow:">開啟 Apple 行事曆　›</a>
    <div class="dateactions"><button type="button" id="copyDateBtn">複製選取日期</button><span id="copyDateStatus" aria-live="polite"></span></div>
+   <div class="dateactions" style="margin-top:8px">
+    <button type="button" id="exportCalendarBtn">匯出家庭行程給捷徑</button>
+    <button type="button" id="importCalendarBtn">匯入捷徑行程檔</button>
+    <input type="file" id="calendarImportFile" accept=".json,application/json" hidden>
+   </div>
+   <div class="hint" id="calendarTransferStatus" aria-live="polite">手動同步測試版：先匯出 Dashboard 行程，再由捷徑處理；匯入 Apple 行程時不會刪除任何資料。</div>
    <div id="manualCopyWrap" class="manual-copy" hidden>
     <label for="manualCopyValue">請長按下方日期並選擇「拷貝」：</label>
     <input id="manualCopyValue" type="text" readonly value="">
@@ -614,6 +620,66 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    });
  }
  function dataStatus(t){$('remoteDataStatus').textContent=t}
+ async function exportCalendarBundle(){
+  if(!currentUser||!householdId){$('calendarTransferStatus').textContent='請先登入並加入家庭空間。';return}
+  const from=new Date();from.setDate(from.getDate()-90);from.setHours(0,0,0,0);
+  const to=new Date();to.setDate(to.getDate()+365);to.setHours(23,59,59,999);
+  const {data,error}=await window.fdSupabase.from('calendar_events')
+   .select('id,title,description,location,starts_at,ends_at,all_day,updated_at')
+   .eq('scope','shared').gte('starts_at',from.toISOString()).lte('starts_at',to.toISOString()).order('starts_at');
+  if(error){$('calendarTransferStatus').textContent='匯出失敗：'+error.message;return}
+  const bundle={version:1,calendar_name:'家庭',direction:'dashboard_to_apple',generated_at:new Date().toISOString(),window:{from:from.toISOString(),to:to.toISOString()},events:(data||[]).map(e=>({
+   dashboard_id:e.id,title:e.title,description:e.description||'',location:e.location||'',
+   starts_at:e.starts_at,ends_at:e.ends_at,all_day:!!e.all_day,updated_at:e.updated_at||null,
+   notes:'[FD-ID:'+e.id+']'+(e.description?'\\n'+e.description:'')
+  }))};
+  const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='family-dashboard-to-apple.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('calendarTransferStatus').textContent='已匯出 '+bundle.events.length+' 筆家庭行程（過去 90 天至未來 365 天）。請在捷徑中選取此 JSON 檔。';
+ }
+ function parseDashboardId(e){
+  if(e.dashboard_id)return String(e.dashboard_id);
+  const notes=String(e.notes||e.description||'');
+  const m=notes.match(/\\[FD-ID:([0-9a-f-]{36})\\]/i);
+  return m?m[1]:null;
+ }
+ async function importAppleBundle(file){
+  if(!currentUser||!householdId){$('calendarTransferStatus').textContent='請先登入並加入家庭空間。';return}
+  let bundle;
+  try{bundle=JSON.parse(await file.text())}catch(e){$('calendarTransferStatus').textContent='檔案不是有效 JSON。';return}
+  if(!bundle||bundle.version!==1||bundle.calendar_name!=='家庭'||!Array.isArray(bundle.events)){
+   $('calendarTransferStatus').textContent='檔案格式不符。請確認捷徑匯出的是「家庭」行事曆、版本 1 的 JSON。';return;
+  }
+  if(!confirm('準備匯入 '+bundle.events.length+' 筆 Apple「家庭」行程。只新增或更新，不會刪除任何行程。是否繼續？'))return;
+  const {data:existing,error:readError}=await window.fdSupabase.from('calendar_events')
+   .select('id,title,description,location,starts_at,ends_at,all_day')
+   .eq('scope','shared').order('starts_at');
+  if(readError){$('calendarTransferStatus').textContent='讀取 Dashboard 行程失敗：'+readError.message;return}
+  let inserted=0,updated=0,skipped=0,failed=0;
+  for(const e of bundle.events){
+   const title=String(e.title||'').trim();
+   const start=new Date(e.starts_at||e.start_date||'');
+   const end=new Date(e.ends_at||e.end_date||'');
+   if(!title||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){skipped++;continue}
+   const dashboardId=parseDashboardId(e);
+   let match=dashboardId?existing.find(x=>x.id===dashboardId):null;
+   if(!match)match=existing.find(x=>x.title===title&&new Date(x.starts_at).getTime()===start.getTime()&&new Date(x.ends_at).getTime()===end.getTime());
+   const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,
+    description:String(e.description||e.notes||'').replace(/\\[FD-ID:[0-9a-f-]{36}\\]\\s*/i,'').trim()||null,
+    location:String(e.location||'').trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),all_day:!!e.all_day};
+   let result;
+   if(match)result=await window.fdSupabase.from('calendar_events').update(row).eq('id',match.id);
+   else result=await window.fdSupabase.from('calendar_events').insert(row);
+   if(result.error){failed++;continue}
+   if(match)updated++;else inserted++;
+  }
+  $('calendarTransferStatus').textContent='匯入完成：新增 '+inserted+'、更新 '+updated+'、略過 '+skipped+'、失敗 '+failed+'。未執行刪除。';
+  await loadCalendarEvents();
+ }
+ $('exportCalendarBtn').addEventListener('click',exportCalendarBundle);
+ $('importCalendarBtn').addEventListener('click',()=>$('calendarImportFile').click());
+ $('calendarImportFile').addEventListener('change',async function(){const f=this.files&&this.files[0];if(f)await importAppleBundle(f);this.value='';});
  async function loadCalendarEvents(){
   if(!currentUser)return;
   const start=new Date(shownCalendarDate().getFullYear(),shownCalendarDate().getMonth(),1);
