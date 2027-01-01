@@ -612,6 +612,10 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
+ try{
+  const n=$('remoteStatus');
+  if(n)n.textContent='R7 主同步程式已啟動：正在初始化 Supabase…';
+ }catch(e){}
  let householdId=null, currentUser=null, realtimeChannel=null, initSeq=0;
  function status(t){$('remoteStatus').textContent=t}
  function setHouseholdActions(enabled){
@@ -699,8 +703,13 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  };
  async function init(){
   const seq=++initSeq;
-  const sb=window.fdSupabase;if(!sb)return;
-  const {data:{session}}=await sb.auth.getSession();
+  const sb=window.fdSupabase;
+  if(!sb){status('R7 診斷：找不到 Supabase client。');return}
+  status('R7 診斷：Supabase client 已載入，正在取得登入 Session…');
+  let result;
+  try{result=await sb.auth.getSession()}catch(err){status('R7 Session 讀取例外：'+(err.message||String(err)));return}
+  const session=result&&result.data&&result.data.session;
+  if(result&&result.error){status('R7 Session 讀取失敗：'+result.error.message);return}
   if(seq!==initSeq)return;
   if(!session){$('remoteArea').hidden=true;return}
   currentUser=session.user;$('remoteArea').hidden=false;
