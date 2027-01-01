@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f6f5">
+<title>Family Dashboard 2.7.0</title>
+<style>
+:root{--ink:#23323a;--muted:#687b84;--line:#dce5e7;--paper:#f2f6f5;--card:#fff;--blue:#eaf2f8;--green:#edf5ef;--sand:#faf4e9;--accent:#365f78;--shadow:0 2px 9px rgba(30,50,60,.045)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}
+.page{max-width:1240px;margin:0 auto;padding:12px 18px 8px}
+header{height:56px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+h1{font-size:26px;line-height:1;margin:0;letter-spacing:.035em;font-weight:850}
+.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+.clock{text-align:right;white-space:nowrap}
+#time{font-size:34px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+#date{font-size:12px;color:var(--muted);margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(350px,.84fr);gap:12px;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow);min-width:0}
+.calendar{display:flex;flex-direction:column}
+.side{display:grid;grid-template-rows:auto auto auto;gap:10px;min-width:0}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
+.tag{font-size:10px;color:var(--muted);background:#f0f3f4;padding:5px 8px;border-radius:18px;white-space:nowrap}
+.monthnav{display:flex;align-items:center;gap:7px}
+.monthnav button{width:32px;height:32px;border:0;border-radius:9px;background:#eaf0f2;color:var(--ink);font-size:18px;font-weight:700}
+.monthnav .todayBtn{width:auto;padding:0 9px;font-size:11px;font-weight:750;background:#e8f1eb;color:#315c45}
+#monthLabel{font-size:15px;font-weight:800;min-width:105px;text-align:center}
+.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week div{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 5px}
+.day{height:clamp(38px,5.5vh,48px);border-radius:9px;background:#f7f9f9;border:1px solid transparent;text-align:center;color:var(--ink);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer}
+.day.muted{opacity:.3}.day.today{background:#dcebf5;border-color:#9dbbd0;font-weight:850}.day.selected{outline:2px solid var(--accent);outline-offset:-2px}
+.todaylabel{font-size:9px;color:var(--accent);line-height:1.1;margin-top:1px}
+.calendarbottom{margin-top:auto;padding-top:10px}
+.calendarinfo{background:var(--blue);border-radius:11px;padding:10px 12px}
+.calendarinfo strong{font-size:14px;display:block;margin-bottom:4px}
+.calendarinfo p{font-size:11px;color:var(--muted);line-height:1.4;margin:0 0 8px}
+.calendarbtn{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:9px;padding:10px;text-decoration:none;font-size:14px;font-weight:750}
+.hint{font-size:10px;color:var(--muted);line-height:1.35;margin-top:6px}
+.weather{background:linear-gradient(145deg,#f0f6f8,#fff)}
+.weatherline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weatherbig{font-size:17px;font-weight:850;margin:2px 0 4px}
+.weather p{font-size:11px;color:var(--muted);line-height:1.4;margin:4px 0 8px}
+.weatherlinks{display:flex;gap:7px;flex-wrap:wrap}
+.linkbtn{display:inline-block;text-decoration:none;background:#eaf0f2;color:var(--ink);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:750}
+.lists{background:linear-gradient(145deg,#f3f7f2,#fff)}
+.listcols{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.listbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+.listtitle{font-size:13px;font-weight:850;margin-bottom:6px}
+.listmeta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:-2px 0 5px;color:var(--muted);font-size:9px}
+.listmeta button{border:0;background:transparent;color:var(--accent);font-size:9px;font-weight:750;padding:2px 0}
+.listmeta button:disabled{opacity:.35}
+.addrow{display:flex;gap:5px;margin-bottom:5px}
+.addrow input{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 7px;font-size:11px;background:#fbfcfc;color:var(--ink)}
+.addrow button{width:32px;flex:0 0 32px;border:0;border-radius:7px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
+.items{display:flex;flex-direction:column;gap:3px;max-height:84px;overflow:auto}
+.item{display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.25;padding:3px 0;border-bottom:1px solid #f0f3f4}
+.item input{width:14px;height:14px;accent-color:var(--accent);flex:0 0 auto}
+.item span{flex:1;overflow-wrap:anywhere}.item.done span{text-decoration:line-through;color:#94a1a7}
+.del{border:0;background:transparent;color:#84939a;padding:0 3px;font-size:15px}
+.empty{font-size:10px;color:#94a1a7;padding:4px 0}
+.recipe{background:linear-gradient(145deg,#fbf6ed,#fff)}
+.recipes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.recipes a{display:block;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 7px;font-size:11px;font-weight:800;line-height:1.25}
+.recipes span{display:block;color:var(--muted);font-size:9px;font-weight:500;margin-top:3px;line-height:1.25}
+.footer{text-align:center;color:var(--muted);font-size:9px;line-height:1.3;margin-top:7px}
+@media(min-width:760px) and (orientation:landscape){
+ html,body{height:100%;overflow:hidden}
+ .page{height:100vh;display:flex;flex-direction:column;padding-top:9px;padding-bottom:6px}
+ header{flex:0 0 53px;margin-bottom:8px}
+ .layout{flex:1;min-height:0}
+ .calendar{min-height:0}
+ .side{min-height:0;grid-template-rows:minmax(112px,.82fr) minmax(180px,1.18fr) minmax(110px,.8fr)}
+ .card{padding:11px}
+ .calendarbottom{padding-top:8px}
+ .calendarinfo{padding:8px 10px}
+ .calendarinfo p{margin-bottom:6px}
+ .day{height:clamp(36px,5.1vh,44px)}
+ .items{max-height:clamp(58px,10vh,78px)}
+ .footer{flex:0 0 16px}
+}
+@media(max-width:759px){
+ .page{padding:10px}
+ header{height:auto;min-height:54px}
+ h1{font-size:21px;max-width:58vw}
+ #time{font-size:28px}
+ .layout{grid-template-columns:1fr}
+ .side{grid-template-rows:auto}
+ .day{height:clamp(42px,7vw,54px)}
+ .calendarbottom{margin-top:12px}
+ .recipes{grid-template-columns:1fr 1fr}
+}
+@media(min-width:760px) and (orientation:landscape) and (max-height:680px){
+ h1{font-size:23px}header{flex-basis:47px}
+ .card{padding:9px}.side{gap:7px;grid-template-rows:minmax(100px,.8fr) minmax(160px,1.2fr) minmax(95px,.75fr)}
+ .day{height:35px}.week div{padding:3px 0}.calendarinfo p{font-size:10px}
+ .calendarbtn{padding:8px}.recipes a{padding:6px;font-size:10px}
+}
+
+/* Family Dashboard 2.6.0 — hybrid viewing + touch layout */
+@media(min-width:760px) and (orientation:landscape){
+ .page{padding:10px 18px 7px}
+ header{flex-basis:56px;margin-bottom:9px}
+ h1{font-size:28px}
+ .subtitle{font-size:13px}
+ #time{font-size:38px}
+ #date{font-size:13px}
+ .layout{grid-template-columns:minmax(0,1.16fr) minmax(350px,.84fr);gap:13px}
+ .calendar{padding:14px}
+ .calendar .cardhead{margin-bottom:8px}
+ .calendar .week{flex:0 0 28px}
+ .calendar .days{
+  flex:0 0 278px;
+  height:278px;
+  min-height:278px;
+  grid-template-rows:repeat(6,42px);
+  grid-auto-rows:42px;
+  align-content:start;
+  gap:5px;
+ }
+ .calendar .day{height:42px;min-height:42px;font-size:17px;border-radius:10px}
+ .calendar .todaylabel{font-size:10px}
+ .calendarbottom{padding-top:10px}
+ .calendarinfo{padding:11px 13px}
+ .calendarinfo strong{font-size:15px}
+ .calendarinfo p{font-size:12px;line-height:1.45;margin-bottom:8px}
+ .calendarbtn{min-height:42px;padding:11px;font-size:15px}
+ .hint{font-size:10px}
+ .side{grid-template-rows:minmax(120px,.86fr) minmax(190px,1.24fr) minmax(115px,.82fr);gap:11px}
+ .side>.card{padding:13px}
+ .side h2{font-size:17px}
+ .weatherbig{font-size:19px}
+ .weather p{font-size:12px;line-height:1.45}
+ .linkbtn{font-size:12px;padding:9px 11px;min-height:36px}
+ .listbox{padding:10px}
+ .listtitle{font-size:14px;margin-bottom:7px}
+ .addrow input{font-size:12px;padding:9px 8px;min-height:39px}
+ .addrow button{width:39px;flex-basis:39px;min-height:39px;font-size:21px}
+ .items{max-height:clamp(72px,12vh,104px);gap:4px}
+ .item{font-size:12px;min-height:27px;gap:7px}
+ .item input{width:18px;height:18px}
+ .del{font-size:17px;padding:2px 5px}
+ .recipes{gap:7px}
+ .recipes a{font-size:12px;padding:9px 8px;min-height:58px}
+ .recipes span{font-size:10px}
+ .footer{font-size:10px}
+}
+@media(min-width:760px) and (orientation:landscape) and (max-height:680px){
+ .calendar .days{flex-basis:248px;height:248px;min-height:248px;grid-template-rows:repeat(6,37px);grid-auto-rows:37px}
+ .calendar .day{height:37px;min-height:37px;font-size:15px}
+ .calendarinfo{padding:8px 10px}
+ .calendarinfo p{font-size:10px}
+ .side{grid-template-rows:minmax(105px,.86fr) minmax(165px,1.24fr) minmax(100px,.82fr)}
+ .listbox{padding:8px}
+ .item{font-size:11px}
+ .recipes a{font-size:10px;padding:7px;min-height:50px}
+}
+
+
+
+/* Family Dashboard 2.6.0 — table-based calendar for older iPad Safari */
+#days.days{
+  display:block !important;
+  flex:0 0 246px !important;
+  height:246px !important;
+  min-height:246px !important;
+  max-height:246px !important;
+  width:100% !important;
+  margin:6px 0 0 !important;
+  overflow:visible !important;
+}
+#days .calendar-table{
+  display:table !important;
+  width:100% !important;
+  height:246px !important;
+  table-layout:fixed !important;
+  border-collapse:separate !important;
+  border-spacing:4px 3px !important;
+}
+#days .calendar-table tr{display:table-row !important}
+#days .calendar-table td{
+  display:table-cell !important;
+  width:14.2857% !important;
+  height:37px !important;
+  padding:0 !important;
+  vertical-align:middle !important;
+}
+#days .calendar-table .day{
+  display:flex !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:37px !important;
+  min-height:37px !important;
+  max-height:37px !important;
+  margin:0 !important;
+  padding:2px !important;
+  font-size:15px !important;
+  line-height:1.1 !important;
+}
+#days .calendar-table .todaylabel{font-size:9px !important}
+
+
+/* Family Dashboard 2.6.0 — iPad landscape Safari layout stabilization */
+@media (min-width:760px) and (orientation:landscape){
+  html,body{
+    height:auto !important;
+    min-height:100% !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  .page{
+    height:auto !important;
+    min-height:100vh !important;
+    display:block !important;
+    padding:10px 18px 12px !important;
+  }
+  header{
+    height:auto !important;
+    min-height:56px !important;
+    margin-bottom:9px !important;
+  }
+  .layout{
+    display:grid !important;
+    grid-template-columns:minmax(0,1.16fr) minmax(350px,.84fr) !important;
+    align-items:start !important;
+    min-height:0 !important;
+  }
+  .calendar{
+    display:block !important;
+    min-height:0 !important;
+  }
+  #days.days{
+    display:block !important;
+    flex:none !important;
+    height:246px !important;
+    min-height:246px !important;
+    max-height:246px !important;
+    margin:6px 0 0 !important;
+  }
+  #days .calendar-table{
+    display:table !important;
+    height:246px !important;
+    min-height:246px !important;
+  }
+  .calendarbottom{
+    margin-top:10px !important;
+    padding-top:10px !important;
+  }
+  .side{
+    min-height:0 !important;
+    grid-template-rows:auto auto auto !important;
+  }
+  .footer{
+    margin-top:8px !important;
+  }
+}
+
+
+/* Family Dashboard 2.6.0 — selected-date handoff */
+.dateactions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.dateactions button{appearance:none;border:1px solid #cbd9df;background:#fff;color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.dateactions span{font-size:10px;color:var(--muted)}
+
+
+/* Family Dashboard 2.6.0 — visible manual-copy fallback for older iPad Safari */
+.manual-copy{margin-top:7px;padding:7px 8px;background:#fff;border:1px solid #cbd9df;border-radius:8px}
+.manual-copy[hidden]{display:none !important}
+.manual-copy label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.manual-copy input{display:block;width:100%;box-sizing:border-box;border:1px solid #aebfc8;border-radius:6px;background:#f8fbfc;color:var(--ink);padding:9px 10px;font-size:16px;font-weight:750;letter-spacing:.03em;-webkit-user-select:text;user-select:text}
+
+
+/* 2.7.0 authentication gate */
+.auth-panel{max-width:440px;margin:7vh auto 18px;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.auth-panel h2{font-size:20px;margin-bottom:8px}.auth-panel p{font-size:13px;color:var(--muted);line-height:1.55}
+.auth-panel input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;font-size:16px;margin:8px 0}
+.auth-panel button{width:100%;border:0;border-radius:9px;background:var(--accent);color:white;padding:13px;font-weight:750}
+.auth-status{font-size:12px;min-height:20px;margin-top:10px;color:var(--accent)}
+.auth-user{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.auth-user button{border:1px solid var(--line);background:white;border-radius:7px;padding:5px 8px;color:var(--ink);font-size:11px}
+[hidden]{display:none!important}
+
+
+
+.calendar-agenda{margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.calendar-agenda h3{font-size:13px;margin:0 0 7px}
+.event-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.event-form input,.event-form textarea{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;font:inherit;font-size:12px}
+.event-form input:first-child,.event-form textarea{grid-column:1/-1}
+.event-form button{grid-column:1/-1;border:0;border-radius:7px;padding:9px;background:var(--accent);color:#fff;font-size:12px;font-weight:750}
+.event-row{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-bottom:1px solid #eef1f2;font-size:12px}
+.event-row>div{flex:1;min-width:0}.event-row strong{display:block;font-size:12px}.event-row small{color:var(--muted)}
+.event-row button{border:0;background:transparent;color:var(--muted);font-size:11px}
+.event-empty{font-size:11px;color:var(--muted);padding:5px 0}
+.day.has-events:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:#3e7d68;margin-top:2px}
+.event-status{font-size:11px;color:var(--muted);min-height:16px}
+@media(max-width:759px){.event-form{grid-template-columns:1fr 1fr}}
+
+.remote-area{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.remote-area h3{font-size:13px;margin:0 0 8px}.remote-row{display:flex;gap:6px;margin:7px 0;flex-wrap:wrap}
+.remote-row input{flex:1;min-width:120px;border:1px solid var(--line);border-radius:7px;padding:9px;font-size:13px}
+.remote-row button,.remote-item button{border:0;border-radius:7px;padding:8px 10px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+.remote-columns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.remote-list{border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0}
+.remote-list h4{font-size:12px;margin:0 0 6px}.remote-item{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eef1f2;font-size:12px}
+.remote-item span{flex:1;overflow-wrap:anywhere}.remote-item input{width:16px;height:16px}
+.remote-status{font-size:11px;color:var(--muted);min-height:18px;margin-top:5px}
+@media(max-width:759px){.remote-columns{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<section id="authPanel" class="auth-panel" hidden><h2>Family Dashboard 登入</h2><p>輸入你的 Email，我們會寄送一次性登入連結。登入後才會進入家庭 Dashboard。</p><form id="authForm"><input id="authEmail" type="email" autocomplete="email" required placeholder="Email 地址" aria-label="Email 地址"><button type="submit" id="authSubmit">寄送登入連結</button></form><div id="authStatus" class="auth-status" role="status" aria-live="polite"></div></section>
+<div class="page" id="dashboardPage" hidden>
+<header>
+ <div><h1>FAMILY DASHBOARD</h1><div class="subtitle">家庭生活資訊中心 · 新竹市 · 2.7.0</div></div>
+ <div class="clock"><div id="time">--:--</div><div id="date">載入日期中</div><div class="auth-user" id="account"><span id="authUserEmail"></span><button type="button" id="signOutBtn">登出</button></div></div>
+</header>
+<main class="layout">
+ <section class="card calendar">
+  <div class="cardhead"><h2>01｜家庭月曆</h2><div class="monthnav"><button id="prev" aria-label="上個月">‹</button><span id="monthLabel"></span><button id="next" aria-label="下個月">›</button><button id="todayBtn" class="todayBtn" type="button">今天</button></div></div>
+  <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+  <div class="days" id="days"></div>
+  <div class="calendarbottom"><div class="calendarinfo">
+   <strong id="selectedLabel">目前選取日期</strong>
+   <p>家庭行程仍由夫妻各自在 iPhone 的 Apple 行事曆更新，透過 iCloud 同步。這裡可先選日期，再複製日期到行事曆搜尋；本網頁不讀取私人行程。</p>
+   <a class="calendarbtn" href="calshow:">開啟 Apple 行事曆　›</a>
+   <div class="dateactions"><button type="button" id="copyDateBtn">複製選取日期</button><span id="copyDateStatus" aria-live="polite"></span></div>
+   <div class="dateactions" style="margin-top:8px">
+    <button type="button" id="exportCalendarBtn">匯出家庭行程給捷徑</button>
+    <button type="button" id="importCalendarBtn">匯入捷徑行程檔</button>
+    <input type="file" id="calendarImportFile" accept=".json,application/json" hidden>
+   </div>
+   <div class="hint" id="calendarTransferStatus" aria-live="polite">手動同步測試版：先匯出 Dashboard 行程，再由捷徑處理；匯入 Apple 行程時不會刪除任何資料。</div>
+   <div id="manualCopyWrap" class="manual-copy" hidden>
+    <label for="manualCopyValue">請長按下方日期並選擇「拷貝」：</label>
+    <input id="manualCopyValue" type="text" readonly value="">
+   </div>
+   <div class="hint">Apple 行事曆仍由夫妻各自管理私人行程；以下家庭共同行程由 Dashboard 雲端同步。</div>
+   <div class="calendar-agenda">
+    <h3 id="agendaLabel">選取日期的家庭行程</h3>
+    <div id="agendaEvents"><div class="event-empty">登入並加入家庭後，可查看共同行程。</div></div>
+    <form class="event-form" id="eventForm">
+     <input id="eventTitle" maxlength="100" placeholder="新增家庭行程名稱" aria-label="家庭行程名稱" required>
+     <input id="eventDate" type="date" aria-label="行程日期" required>
+     <input id="eventStart" type="time" value="09:00" aria-label="開始時間" required>
+     <input id="eventEnd" type="time" value="10:00" aria-label="結束時間" required>
+     <input id="eventLocation" maxlength="160" placeholder="地點（選填）" aria-label="行程地點">
+     <textarea id="eventDescription" rows="2" maxlength="500" placeholder="備註（選填）" aria-label="行程備註"></textarea>
+     <button type="submit">新增家庭共同行程</button>
+    </form>
+    <div class="event-status" id="eventStatus" aria-live="polite">加入家庭空間後即可新增共同行程。</div>
+   </div>
+  </div></div>
+ </section>
+ <div class="side">
+  <section class="card weather">
+   <div class="cardhead"><h2>02｜新竹市天氣</h2><span class="tag">中央氣象署</span></div>
+   <div class="weatherline"><div class="weatherbig">新竹市天氣資訊</div></div>
+   <p>即時氣溫、降雨機率與逐時預報，以中央氣象署最新資料為準；本版不顯示未經查證的即時數值。</p>
+   <div class="weatherlinks"><a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">新竹市預報 ↗</a><a class="linkbtn" href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=10018" target="_blank" rel="noopener">降雨與一週預報 ↗</a></div>
+  </section>
+  <section class="card lists">
+   <div class="cardhead"><h2>03｜家庭生活清單</h2><span class="tag">雲端同步</span></div>
+   <div class="listcols" hidden aria-hidden="true">
+    <div class="listbox"><div class="listtitle">☑ 家庭待辦</div><div class="listmeta"><span id="taskCount">尚無項目</span><button type="button" id="clearTasks" disabled>清除已完成</button></div><form class="addrow" id="taskForm"><input id="taskInput" maxlength="60" placeholder="新增待辦…" aria-label="新增家庭待辦"><button aria-label="新增待辦">＋</button></form><div class="items" id="tasks"></div></div>
+    <div class="listbox"><div class="listtitle">🛒 採買清單</div><div class="listmeta"><span id="shopCount">尚無項目</span><button type="button" id="clearShopping" disabled>清除已完成</button></div><form class="addrow" id="shopForm"><input id="shopInput" maxlength="60" placeholder="新增採買…" aria-label="新增採買項目"><button aria-label="新增採買項目">＋</button></form><div class="items" id="shopping"></div></div>
+   </div>
+   <div class="hint">家庭清單與個人清單登入後使用並同步；舊版本機資料會保留，需由你確認後匯入，不會自動刪除。</div>
+<div class="remote-area" id="remoteArea">
+ <h3>家庭與個人清單</h3>
+ <div id="householdSetup">
+  <div class="remote-row"><button type="button" id="createHouseholdBtn">建立家庭空間</button></div>
+  <div class="remote-row"><input id="inviteTokenInput" placeholder="輸入配偶提供的邀請碼"><button type="button" id="acceptInviteBtn">接受邀請</button></div>
+  <div class="remote-status" id="remoteStatus"><span style="display:block;font-size:11px;opacity:.7;margin-bottom:4px">預覽版本標記：2.7.0-R5</span>登入後可建立家庭空間，或輸入邀請碼加入配偶建立的家庭。</div>
+ </div>
+ <script>
+ (function(){
+  var statusNode=document.getElementById('remoteStatus');
+  var createButton=document.getElementById('createHouseholdBtn');
+  var acceptButton=document.getElementById('acceptInviteBtn');
+  var inviteInput=document.getElementById('inviteTokenInput');
+  if(statusNode)statusNode.textContent='R8 前端診斷：監聽主程式錯誤…';
+  window.addEventListener('error',function(ev){
+   var msg='R8 JavaScript 錯誤：'+(ev.message||'未知錯誤');
+   if(statusNode)statusNode.textContent=msg;
+  });
+  window.addEventListener('unhandledrejection',function(ev){
+   var reason=ev.reason&&ev.reason.message?ev.reason.message:String(ev.reason||'未知錯誤');
+   if(statusNode)statusNode.textContent='R8 非同步錯誤：'+reason;
+  });
+  if(createButton)createButton.disabled=true;
+  if(acceptButton)acceptButton.disabled=true;
+  if(inviteInput)inviteInput.disabled=true;
+  setTimeout(function(){
+   if(statusNode && statusNode.textContent.indexOf('R8 前端診斷：監聽主程式錯誤')===0){
+    statusNode.textContent='R8 診斷：主同步程式沒有更新狀態；可能尚未執行或初始化中斷。';
+   }
+  },2500);
+ })();
+ </script>
+ <div id="householdTools" hidden>
+  <div class="remote-row"><input id="inviteEmailInput" type="email" placeholder="配偶的 Email"><button type="button" id="createInviteBtn">產生邀請碼</button></div>
+  <div class="remote-row"><input id="generatedInvite" readonly placeholder="邀請碼會顯示在這裡"><button type="button" id="copyInviteBtn">複製</button></div>
+  <div class="remote-row"><button type="button" id="importLegacyBtn">將本機舊清單匯入家庭雲端</button></div>
+  <div class="remote-columns">
+   <div class="remote-list" id="shared-todo"><h4>家庭共用待辦</h4><div class="remote-row"><input id="sharedTodoInput" placeholder="新增家庭待辦"><button id="addSharedTodo" type="button">新增</button></div><div id="sharedTodoItems"></div></div>
+   <div class="remote-list" id="shared-shopping"><h4>家庭共用採買</h4><div class="remote-row"><input id="sharedShopInput" placeholder="新增採買項目"><button id="addSharedShop" type="button">新增</button></div><div id="sharedShopItems"></div></div>
+  </div>
+  <div class="remote-status" id="remoteDataStatus">家庭成員及資料依 Supabase 權限同步。</div>
+ </div>
+</div>
+  </section>
+  <section class="card recipe">
+   <div class="cardhead"><h2>04｜個人清單</h2><span class="tag">僅本人可見</span></div>
+   <p class="hint" style="margin:0 0 8px">個人待辦、採買與規劃集中於此；只顯示目前登入帳號自己的項目，不與家庭成員共用。</p>
+   <div class="remote-columns">
+   <div class="remote-list" id="personal-todo"><h4>我的個人待辦</h4><div class="remote-row"><input id="personalTodoInput" placeholder="新增個人待辦"><button id="addPersonalTodo" type="button">新增</button></div><div id="personalTodoItems"></div></div>
+   <div class="remote-list" id="personal-shopping"><h4>我的個人採買</h4><div class="remote-row"><input id="personalShopInput" placeholder="新增個人採買"><button id="addPersonalShop" type="button">新增</button></div><div id="personalShopItems"></div></div>
+   <div class="remote-list" id="personal-plan"><h4>我的個人規劃</h4><div class="remote-row"><input id="personalPlanInput" placeholder="新增個人規劃"><button id="addPersonalPlan" type="button">新增</button></div><div id="personalPlanItems"></div></div>
+  </div>
+  </section>
+ </div>
+</main>
+<div class="footer">家庭 Dashboard 2.7.0 · Apple 行事曆保持原有使用方式</div>
+</div>
+<script>
+(function(){
+ var now=new Date(),shown=new Date(now.getFullYear(),now.getMonth(),1),selected=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ var daysEl=document.getElementById('days'),label=document.getElementById('monthLabel');
+ var calendarEvents=[];
+ window.fdCalendarGetMonth=function(){return new Date(shown.getFullYear(),shown.getMonth(),1)};
+ function sameDay(a,b){return dateKey(a)===dateKey(b)}
+ function renderAgenda(){
+  var target=document.getElementById('agendaEvents');
+  var heading=document.getElementById('agendaLabel');
+  if(!target)return;
+  heading.textContent='家庭行程｜'+selected.getFullYear()+'年'+(selected.getMonth()+1)+'月'+selected.getDate()+'日';
+  target.innerHTML='';
+  var rows=calendarEvents.filter(function(e){return sameDay(new Date(e.starts_at),selected)}).sort(function(a,b){return new Date(a.starts_at)-new Date(b.starts_at)});
+  if(!rows.length){var empty=document.createElement('div');empty.className='event-empty';empty.textContent='這一天目前沒有家庭共同行程。';target.appendChild(empty);return}
+  rows.forEach(function(e){
+   var row=document.createElement('div');row.className='event-row';
+   var body=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
+   var start=new Date(e.starts_at),end=new Date(e.ends_at);
+   title.textContent=e.title;
+   meta.textContent=(e.all_day?'全天':start.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})+'–'+end.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}))+(e.location?' · '+e.location:'')+(e.description?' · '+e.description:'');
+   body.append(title,meta);row.append(body);
+   var del=document.createElement('button');del.type='button';del.textContent='刪除';del.setAttribute('aria-label','刪除行程 '+e.title);
+   del.onclick=function(){if(window.fdDeleteCalendarEvent)window.fdDeleteCalendarEvent(e.id)};
+   row.append(del);target.append(row);
+  });
+ }
+ window.fdCalendarSetEvents=function(rows){calendarEvents=Array.isArray(rows)?rows:[];render();};
+
+ function pad(n){return String(n).padStart(2,'0')}
+ function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+ function render(){
+  var y=shown.getFullYear(),m=shown.getMonth();
+  label.textContent=y+' 年 '+(m+1)+' 月';
+  document.getElementById('selectedLabel').textContent='目前選取：'+selected.getFullYear()+'年'+(selected.getMonth()+1)+'月'+selected.getDate()+'日（'+['日','一','二','三','四','五','六'][selected.getDay()]+'）';
+  var eventDateInput=document.getElementById('eventDate');if(eventDateInput)eventDateInput.value=dateKey(selected);
+  var copyStatus=document.getElementById('copyDateStatus');
+  if(copyStatus)copyStatus.textContent='';
+  daysEl.innerHTML='';
+  var first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),prevCount=new Date(y,m,0).getDate();
+  var table=document.createElement('table');
+  table.className='calendar-table';
+  var tbody=document.createElement('tbody');
+  table.appendChild(tbody);
+  daysEl.appendChild(table);
+  for(var i=0;i<42;i++){
+   if(i%7===0){
+    var row=document.createElement('tr');
+    tbody.appendChild(row);
+   }
+   var n,cls='day',date;
+   if(i<first){n=prevCount-first+i+1;cls+=' muted';date=new Date(y,m-1,n)}
+   else if(i>=first+count){n=i-first-count+1;cls+=' muted';date=new Date(y,m+1,n)}
+   else{n=i-first+1;date=new Date(y,m,n)}
+   if(date.toDateString()===new Date().toDateString())cls+=' today';
+   if(dateKey(date)===dateKey(selected))cls+=' selected';
+   if(calendarEvents.some(function(e){return sameDay(new Date(e.starts_at),date)}))cls+=' has-events';
+   var cell=document.createElement('button');
+   cell.type='button';
+   cell.className=cls;
+   cell.appendChild(document.createTextNode(n));
+   if(date.toDateString()===new Date().toDateString()){
+    var t=document.createElement('span');
+    t.className='todaylabel';
+    t.textContent='今天';
+    cell.appendChild(t);
+   }
+   cell.setAttribute('aria-label',dateKey(date));
+   cell.onclick=(function(d){return function(){
+    selected=d;
+    if(d.getMonth()!==shown.getMonth())shown=new Date(d.getFullYear(),d.getMonth(),1);
+    render();
+   }})(date);
+   var td=document.createElement('td');
+   td.appendChild(cell);
+   tbody.lastChild.appendChild(td);
+  }
+  renderAgenda();
+ }
+ document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();if(window.fdCalendarMonthChanged)window.fdCalendarMonthChanged()};
+ document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();if(window.fdCalendarMonthChanged)window.fdCalendarMonthChanged()};
+ document.getElementById('todayBtn').onclick=function(){
+  var d=new Date();selected=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  shown=new Date(d.getFullYear(),d.getMonth(),1);render();
+ };
+ document.getElementById('copyDateBtn').onclick=function(){
+  var value=selected.getFullYear()+'/'+pad(selected.getMonth()+1)+'/'+pad(selected.getDate());
+  var status=document.getElementById('copyDateStatus');
+  var wrap=document.getElementById('manualCopyWrap');
+  var field=document.getElementById('manualCopyValue');
+  function showManual(){
+   wrap.hidden=false;
+   field.value=value;
+   status.textContent='請手動複製日期';
+   try{field.focus();field.select();field.setSelectionRange(0,field.value.length)}catch(e){}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(value).then(function(){
+    wrap.hidden=true;
+    status.textContent='已複製 '+value;
+   },showManual);
+  }else{
+   showManual();
+  }
+ };
+ function tick(){var d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
+ tick();setInterval(tick,1000);render();
+ document.getElementById('eventDate').value=dateKey(selected);
+
+ function load(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
+ function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){alert('目前瀏覽器無法儲存資料，請檢查 Safari 儲存空間或隱私設定。')}}
+ function drawList(key,targetId){
+  var data=load(key),target=document.getElementById(targetId);target.innerHTML='';
+  var done=data.filter(function(item){return !!item.done}).length;
+  var countId=targetId==='tasks'?'taskCount':'shopCount';
+  var clearId=targetId==='tasks'?'clearTasks':'clearShopping';
+  var count=document.getElementById(countId),clear=document.getElementById(clearId);
+  count.textContent=data.length ? ('共 '+data.length+' 項 · 已完成 '+done+' 項') : '尚無項目';
+  clear.disabled=done===0;
+  if(!data.length){var empty=document.createElement('div');empty.className='empty';empty.textContent='目前沒有項目';target.appendChild(empty);return}
+  data.forEach(function(item,index){
+   var row=document.createElement('div');row.className='item'+(item.done?' done':'');
+   var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!item.done;cb.setAttribute('aria-label','完成 '+item.text);
+   cb.onchange=function(){var a=load(key);a[index].done=cb.checked;save(key,a);drawList(key,targetId)};
+   var text=document.createElement('span');text.textContent=item.text;
+   var del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.setAttribute('aria-label','刪除 '+item.text);
+   del.onclick=function(){var a=load(key);a.splice(index,1);save(key,a);drawList(key,targetId)};
+   row.appendChild(cb);row.appendChild(text);row.appendChild(del);target.appendChild(row);
+  });
+ }
+ function bindForm(formId,inputId,key,targetId){
+  document.getElementById(formId).onsubmit=function(e){e.preventDefault();var input=document.getElementById(inputId),value=input.value.trim();if(!value)return;var data=load(key);data.push({text:value,done:false});save(key,data);input.value='';drawList(key,targetId);input.blur()};
+  drawList(key,targetId);
+ }
+ // Keep the exact 2.2 storage keys so existing items remain visible after upgrade.
+ bindForm('taskForm','taskInput','family-dashboard-22-tasks','tasks');
+ bindForm('shopForm','shopInput','family-dashboard-22-shopping','shopping');
+ document.getElementById('clearTasks').onclick=function(){
+  var data=load('family-dashboard-22-tasks').filter(function(item){return !item.done});
+  save('family-dashboard-22-tasks',data);drawList('family-dashboard-22-tasks','tasks');
+ };
+ document.getElementById('clearShopping').onclick=function(){
+  var data=load('family-dashboard-22-shopping').filter(function(item){return !item.done});
+  save('family-dashboard-22-shopping',data);drawList('family-dashboard-22-shopping','shopping');
+ };
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL='https://nicnllmqvzmourcnblua.supabase.co';
+ const SUPABASE_KEY='sb_publishable_FLaVYq9a71CnnexidUd0CA_HnKZbolV';
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); window.fdSupabase=client;
+ const panel=document.getElementById('authPanel'), page=document.getElementById('dashboardPage');
+ const status=document.getElementById('authStatus'), email=document.getElementById('authEmail');
+ const redirectUrl=window.location.origin+window.location.pathname;
+ function showSignedOut(message){
+   panel.hidden=false;page.hidden=true;
+   if(message)status.textContent=message;
+ }
+ function showSignedIn(user){
+   panel.hidden=true;page.hidden=false;
+   document.getElementById('authUserEmail').textContent=user.email||'已登入';
+ }
+ document.getElementById('authForm').addEventListener('submit',async function(e){
+   e.preventDefault();
+   const value=email.value.trim();
+   if(!value)return;
+   const button=document.getElementById('authSubmit');
+   button.disabled=true;button.textContent='寄送中…';status.textContent='';
+   try{
+     const {error}=await client.auth.signInWithOtp({email:value,options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}});
+     if(error)throw error;
+     status.textContent='登入連結已送出。請到信箱收信，並在同一裝置開啟連結。';
+   }catch(err){status.textContent='寄送失敗：'+(err.message||'請稍後再試');}
+   finally{button.disabled=false;button.textContent='重新寄送登入連結';}
+ });
+ document.getElementById('signOutBtn').addEventListener('click',async function(){
+   const {error}=await client.auth.signOut();
+   if(error){alert('登出失敗：'+error.message);return;}
+   showSignedOut('已登出。');
+ });
+ client.auth.onAuthStateChange(function(event,session){
+   if(session&&session.user)showSignedIn(session.user);
+   else showSignedOut();
+ });
+ client.auth.getSession().then(function(result){
+   if(result.data.session&&result.data.session.user)showSignedIn(result.data.session.user);
+   else showSignedOut();
+ });
+})();
+</script>
+
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ try{
+  const n=$('remoteStatus');
+  if(n)n.textContent='R7 主同步程式已啟動：正在初始化 Supabase…';
+ }catch(e){}
+ let householdId=null, currentUser=null, realtimeChannel=null, initSeq=0;
+ function status(t){$('remoteStatus').textContent=t}
+ function setHouseholdActions(enabled){
+  ['createHouseholdBtn','acceptInviteBtn','inviteTokenInput'].forEach(id=>{if($(id))$(id).disabled=!enabled});
+ }
+ function startRealtime(){
+  const sb=window.fdSupabase;
+  if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
+  realtimeChannel=sb.channel('family-list-sync-'+currentUser.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'list_items'},function(){
+    if(currentUser)refreshLists();
+   })
+   .on('postgres_changes',{event:'*',schema:'public',table:'calendar_events'},function(){
+    if(currentUser&&householdId)loadCalendarEvents();
+   })
+   .subscribe(function(state){
+    if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')dataStatus('即時同步連線中斷；重新整理頁面可重新連線。');
+   });
+ }
+ function dataStatus(t){$('remoteDataStatus').textContent=t}
+ async function exportCalendarBundle(){
+  if(!currentUser||!householdId){$('calendarTransferStatus').textContent='請先登入並加入家庭空間。';return}
+  const from=new Date();from.setDate(from.getDate()-90);from.setHours(0,0,0,0);
+  const to=new Date();to.setDate(to.getDate()+365);to.setHours(23,59,59,999);
+  const {data,error}=await window.fdSupabase.from('calendar_events').select('id,title,description,location,starts_at,ends_at,all_day,updated_at').eq('scope','shared').gte('starts_at',from.toISOString()).lte('starts_at',to.toISOString()).order('starts_at');
+  if(error){$('calendarTransferStatus').textContent='匯出失敗：'+error.message;return}
+  const bundle={version:1,calendar_name:'家庭',direction:'dashboard_to_apple',generated_at:new Date().toISOString(),window:{from:from.toISOString(),to:to.toISOString()},events:(data||[]).map(e=>({dashboard_id:e.id,title:e.title,description:e.description||'',location:e.location||'',starts_at:e.starts_at,ends_at:e.ends_at,all_day:!!e.all_day,updated_at:e.updated_at||null,notes:'[FD-ID:'+e.id+']'+(e.description?'\\n'+e.description:'')}))};
+  const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='family-dashboard-to-apple.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('calendarTransferStatus').textContent='已匯出 '+bundle.events.length+' 筆家庭行程（過去 90 天至未來 365 天）。請在捷徑中選取此 JSON 檔。';
+ }
+ function parseDashboardId(e){if(e.dashboard_id)return String(e.dashboard_id);const notes=String(e.notes||e.description||'');const start=notes.indexOf('[FD-ID:');if(start<0)return null;const end=notes.indexOf(']',start+7);if(end<0)return null;const id=notes.slice(start+7,end);return /^[0-9a-f-]{36}$/i.test(id)?id:null}
+ async function importAppleBundle(file){
+  if(!currentUser||!householdId){$('calendarTransferStatus').textContent='請先登入並加入家庭空間。';return}
+  let bundle;try{bundle=JSON.parse(await file.text())}catch(e){$('calendarTransferStatus').textContent='檔案不是有效 JSON。';return}
+  if(!bundle||bundle.version!==1||bundle.calendar_name!=='家庭'||!Array.isArray(bundle.events)){$('calendarTransferStatus').textContent='檔案格式不符。請確認捷徑匯出的是「家庭」行事曆、版本 1 的 JSON。';return}
+  if(!confirm('準備匯入 '+bundle.events.length+' 筆 Apple「家庭」行程。只新增或更新，不會刪除任何行程。是否繼續？'))return;
+  const {data:existing,error:readError}=await window.fdSupabase.from('calendar_events').select('id,title,description,location,starts_at,ends_at,all_day').eq('scope','shared').order('starts_at');
+  if(readError){$('calendarTransferStatus').textContent='讀取 Dashboard 行程失敗：'+readError.message;return}
+  let inserted=0,updated=0,skipped=0,failed=0;
+  for(const e of bundle.events){
+   const title=String(e.title||'').trim(),start=new Date(e.starts_at||e.start_date||''),end=new Date(e.ends_at||e.end_date||'');
+   if(!title||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){skipped++;continue}
+   const dashboardId=parseDashboardId(e);let match=dashboardId?existing.find(x=>x.id===dashboardId):null;
+   if(!match)match=existing.find(x=>x.title===title&&new Date(x.starts_at).getTime()===start.getTime()&&new Date(x.ends_at).getTime()===end.getTime());
+   const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,description:String(e.description||e.notes||'').split('[FD-ID:').join('').trim()||null,location:String(e.location||'').trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),all_day:!!e.all_day};
+   const result=match?await window.fdSupabase.from('calendar_events').update(row).eq('id',match.id):await window.fdSupabase.from('calendar_events').insert(row);
+   if(result.error){failed++;continue}if(match)updated++;else inserted++;
+  }
+  $('calendarTransferStatus').textContent='匯入完成：新增 '+inserted+'、更新 '+updated+'、略過 '+skipped+'、失敗 '+failed+'。未執行刪除。';
+  await loadCalendarEvents();
+ }
+ $('exportCalendarBtn').addEventListener('click',exportCalendarBundle);
+ $('importCalendarBtn').addEventListener('click',()=>$('calendarImportFile').click());
+ $('calendarImportFile').addEventListener('change',async function(){const f=this.files&&this.files[0];if(f)await importAppleBundle(f);this.value='';});
+ async function loadCalendarEvents(){
+  if(!currentUser)return;
+  const start=new Date(shownCalendarDate().getFullYear(),shownCalendarDate().getMonth(),1);
+  const end=new Date(start.getFullYear(),start.getMonth()+1,1);
+  const {data,error}=await window.fdSupabase.from('calendar_events').select('id,title,description,location,starts_at,ends_at,all_day,scope,owner_id').eq('scope','shared').gte('starts_at',start.toISOString()).lt('starts_at',end.toISOString()).order('starts_at');
+  if(error){$('eventStatus').textContent='家庭行程讀取失敗：'+error.message;return}
+  window.fdCalendarSetEvents(data||[]);
+  $('eventStatus').textContent='家庭共同行程已同步。私人 Apple 行事曆不會被讀取。';
+ }
+ function shownCalendarDate(){return window.fdCalendarGetMonth?window.fdCalendarGetMonth():new Date(new Date().getFullYear(),new Date().getMonth(),1)}
+ window.fdCalendarMonthChanged=loadCalendarEvents;
+ $('eventForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!householdId){$('eventStatus').textContent='請先建立家庭空間或加入配偶的家庭。';return}
+  const date=$('eventDate').value,startTime=$('eventStart').value,endTime=$('eventEnd').value,title=$('eventTitle').value.trim();
+  if(!date||!startTime||!endTime||!title)return;
+  const starts=new Date(date+'T'+startTime+':00'),ends=new Date(date+'T'+endTime+':00');
+  if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts){$('eventStatus').textContent='結束時間必須晚於開始時間。';return}
+  const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,description:$('eventDescription').value.trim()||null,location:$('eventLocation').value.trim()||null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),all_day:false};
+  const {error}=await window.fdSupabase.from('calendar_events').insert(row);
+  if(error){$('eventStatus').textContent='新增行程失敗：'+error.message;return}
+  $('eventTitle').value='';$('eventLocation').value='';$('eventDescription').value='';
+  $('eventStatus').textContent='家庭共同行程已新增。';await loadCalendarEvents();
+ });
+ window.fdDeleteCalendarEvent=async function(id){
+  if(!confirm('確定刪除這筆家庭共同行程？'))return;
+  const {error}=await window.fdSupabase.from('calendar_events').delete().eq('id',id);
+  if(error){$('eventStatus').textContent='刪除失敗：'+error.message;return}
+  await loadCalendarEvents();
+ };
+ async function init(){
+  const seq=++initSeq;
+  const sb=window.fdSupabase;
+  if(!sb){status('R7 診斷：找不到 Supabase client。');return}
+  status('R7 診斷：Supabase client 已載入，正在取得登入 Session…');
+  let result;
+  try{result=await sb.auth.getSession()}catch(err){status('R7 Session 讀取例外：'+(err.message||String(err)));return}
+  const session=result&&result.data&&result.data.session;
+  if(result&&result.error){status('R7 Session 讀取失敗：'+result.error.message);return}
+  if(seq!==initSeq)return;
+  if(!session){$('remoteArea').hidden=true;return}
+  currentUser=session.user;$('remoteArea').hidden=false;
+  status('版本診斷 2.7.0-R3：正在確認登入帳號的家庭成員資料…');
+  setHouseholdActions(false);
+  startRealtime();
+  await loadHousehold();
+ }
+ async function loadHousehold(){
+  if(!currentUser)return;
+  const userId=currentUser.id;
+  const sb=window.fdSupabase;
+  const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',userId).limit(1);
+  if(!currentUser||currentUser.id!==userId)return;
+  if(error){
+   householdId=null;
+   $('householdSetup').hidden=false;
+   $('householdTools').hidden=true;
+   setHouseholdActions(false);
+   status('家庭成員查詢發生錯誤（2.7.0-R3）：'+error.message+'。原有家庭資料未變更，請勿建立新家庭。');
+   dataStatus('讀取失敗；原有家庭資料未變更。');
+   return;
+  }
+  $('householdTools').hidden=false;
+  if(!data||!data.length){
+   householdId=null;
+   $('householdSetup').hidden=false;
+   setHouseholdActions(false);
+   $('createInviteBtn').disabled=true;$('inviteEmailInput').disabled=true;$('generatedInvite').disabled=true;$('copyInviteBtn').disabled=true;$('importLegacyBtn').disabled=true;
+   document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=true);
+   status('目前登入帳號查不到家庭成員紀錄。為避免建立重複家庭，已暫停建立／加入操作。請重新整理或稍後重試；若仍出現，請回報此訊息。');
+   dataStatus('家庭資料讀取待確認；原有家庭資料未變更。');
+   await refreshLists();window.fdCalendarSetEvents([]);$('eventStatus').textContent='家庭成員資料尚未讀取成功，請勿建立新家庭。';return;
+  }
+  householdId=data[0].household_id;$('householdSetup').hidden=true;
+  setHouseholdActions(true);
+  $('createInviteBtn').disabled=false;$('inviteEmailInput').disabled=false;$('generatedInvite').disabled=false;$('copyInviteBtn').disabled=false;$('importLegacyBtn').disabled=false;
+  document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=false);
+  await refreshLists();
+  await loadCalendarEvents();
+ }
+ $('createHouseholdBtn').onclick=async()=>{
+  const {data,error}=await window.fdSupabase.rpc('create_household',{household_name:'我們的家庭'});
+  if(error){status('建立失敗：'+error.message);return}
+  status('家庭空間已建立。接著輸入配偶 Email 產生邀請碼。');await loadHousehold();
+ };
+ $('acceptInviteBtn').onclick=async()=>{
+  const token=$('inviteTokenInput').value.trim();if(!token){status('請先輸入邀請碼。');return}
+  const {data,error}=await window.fdSupabase.rpc('accept_household_invite',{p_token:token});
+  if(error){status('加入失敗：'+error.message);return}
+  householdId=data;status('已加入家庭空間。');await loadHousehold();
+ };
+ $('createInviteBtn').onclick=async()=>{
+  const email=$('inviteEmailInput').value.trim();if(!email){dataStatus('請輸入配偶 Email。');return}
+  const {data,error}=await window.fdSupabase.rpc('create_household_invite',{p_household_id:householdId,p_email:email});
+  if(error){dataStatus('產生邀請碼失敗：'+error.message);return}
+  $('generatedInvite').value=data;dataStatus('邀請碼已產生，請安全傳給配偶；僅限指定 Email，7 天內有效。');
+ };
+ $('copyInviteBtn').onclick=async()=>{const v=$('generatedInvite').value;if(!v)return;try{await navigator.clipboard.writeText(v);dataStatus('邀請碼已複製。')}catch(e){$('generatedInvite').select();dataStatus('請長按邀請碼欄位複製。')}};
+ async function addItem(scope,type,inputId){
+  if(scope==='shared'&&!householdId){dataStatus('請先建立家庭空間或加入配偶的家庭。');return}
+  const title=$(inputId).value.trim();if(!title)return;
+  const row={scope,list_type:type,title,owner_id:currentUser.id,household_id:scope==='shared'?householdId:null};
+  const {error}=await window.fdSupabase.from('list_items').insert(row);
+  if(error){dataStatus('新增失敗：'+error.message);return}
+  $(inputId).value='';await refreshLists();
+ }
+ $('addSharedTodo').onclick=()=>addItem('shared','todo','sharedTodoInput');
+ $('addSharedShop').onclick=()=>addItem('shared','shopping','sharedShopInput');
+ $('addPersonalTodo').onclick=()=>addItem('personal','todo','personalTodoInput');
+ $('addPersonalShop').onclick=()=>addItem('personal','shopping','personalShopInput');
+ $('addPersonalPlan').onclick=()=>addItem('personal','planning','personalPlanInput');
+ $('importLegacyBtn').onclick=async()=>{
+  const flag='fd27-imported-'+householdId+'-'+currentUser.id;
+  if(localStorage.getItem(flag)==='yes'){dataStatus('這個帳號已經執行過舊清單匯入。');return}
+  let tasks=[],shopping=[];
+  try{tasks=JSON.parse(localStorage.getItem('family-dashboard-22-tasks')||'[]');shopping=JSON.parse(localStorage.getItem('family-dashboard-22-shopping')||'[]')}catch(e){dataStatus('舊清單格式無法讀取，原資料未變更。');return}
+  if(!householdId){dataStatus('請先建立家庭空間，才能匯入家庭共用清單。');return}
+  const rows=[...tasks.map(x=>({scope:'shared',list_type:'todo',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId})),...shopping.map(x=>({scope:'shared',list_type:'shopping',title:String(x.text||'').trim(),is_completed:!!x.done,owner_id:currentUser.id,household_id:householdId}))].filter(x=>x.title);
+  if(!rows.length){dataStatus('本機舊清單沒有項目可匯入；原資料仍保留。');localStorage.setItem(flag,'yes');return}
+  if(!confirm('將 '+rows.length+' 個本機項目匯入家庭共用雲端清單？原本機資料會保留，不會刪除。'))return;
+  const {error}=await window.fdSupabase.from('list_items').insert(rows);
+  if(error){dataStatus('匯入失敗：'+error.message+'；本機資料未變更。');return}
+  localStorage.setItem(flag,'yes');dataStatus('已匯入 '+rows.length+' 個項目。本機舊資料仍保留。');await refreshLists();
+ };
+ async function refreshLists(){
+  const sb=window.fdSupabase;
+  const {data,error}=await sb.from('list_items').select('id,scope,list_type,title,is_completed,owner_id').order('created_at',{ascending:true});
+  if(error){dataStatus('清單讀取失敗：'+error.message);return}
+  if(householdId){renderItems('shared','todo','sharedTodoItems',data);renderItems('shared','shopping','sharedShopItems',data);}
+  renderItems('personal','todo','personalTodoItems',data);
+  renderItems('personal','shopping','personalShopItems',data);
+  renderItems('personal','planning','personalPlanItems',data);
+ }
+ function renderItems(scope,type,targetId,data){
+  const target=$(targetId);target.innerHTML='';
+  const rows=data.filter(x=>x.scope===scope&&x.list_type===type&&(scope!=='personal'||x.owner_id===currentUser.id));
+  rows.forEach(item=>{
+   const row=document.createElement('div');row.className='remote-item';
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!item.is_completed;
+   cb.onchange=async()=>{const {error}=await window.fdSupabase.from('list_items').update({is_completed:cb.checked}).eq('id',item.id);if(error)dataStatus('更新失敗：'+error.message);else await refreshLists()};
+   const label=document.createElement('span');label.textContent=item.title;if(item.is_completed)label.style.textDecoration='line-through';
+   const del=document.createElement('button');del.type='button';del.textContent='刪除';
+   del.onclick=async()=>{const {error}=await window.fdSupabase.from('list_items').delete().eq('id',item.id);if(error)dataStatus('刪除失敗：'+error.message);else await refreshLists()};
+   row.append(cb,label,del);target.append(row);
+  });
+  if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='目前沒有項目';target.append(e)}
+ }
+ window.fdRefreshLists=refreshLists;
+ window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{initSeq++;if(realtimeChannel){window.fdSupabase.removeChannel(realtimeChannel);realtimeChannel=null;}currentUser=null;householdId=null;$('remoteArea').hidden=true}});
+ // Explicitly initialize on page load; do not rely only on an auth-state event.
+ init();
+})();
+</script>
+
+</body>
+</html>
