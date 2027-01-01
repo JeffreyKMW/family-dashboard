@@ -602,6 +602,9 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  const $=id=>document.getElementById(id);
  let householdId=null, currentUser=null, realtimeChannel=null, initSeq=0;
  function status(t){$('remoteStatus').textContent=t}
+ function setHouseholdActions(enabled){
+  ['createHouseholdBtn','acceptInviteBtn','inviteTokenInput'].forEach(id=>{if($(id))$(id).disabled=!enabled});
+ }
  function startRealtime(){
   const sb=window.fdSupabase;
   if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null;}
@@ -689,6 +692,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   if(seq!==initSeq)return;
   if(!session){$('remoteArea').hidden=true;return}
   currentUser=session.user;$('remoteArea').hidden=false;
+  status('版本診斷 2.7.0-R3：正在確認登入帳號的家庭成員資料…');
+  setHouseholdActions(false);
   startRealtime();
   await loadHousehold();
  }
@@ -698,14 +703,20 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   const sb=window.fdSupabase;
   const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',userId).limit(1);
   if(!currentUser||currentUser.id!==userId)return;
-  if(error){status('讀取家庭資料失敗：'+error.message);return}
+  if(error){
+   householdId=null;
+   $('householdSetup').hidden=false;
+   $('householdTools').hidden=true;
+   setHouseholdActions(false);
+   status('家庭成員查詢發生錯誤（2.7.0-R3）：'+error.message+'。原有家庭資料未變更，請勿建立新家庭。');
+   dataStatus('讀取失敗；原有家庭資料未變更。');
+   return;
+  }
   $('householdTools').hidden=false;
   if(!data||!data.length){
    householdId=null;
    $('householdSetup').hidden=false;
-   $('createHouseholdBtn').disabled=true;
-   $('acceptInviteBtn').disabled=true;
-   $('inviteTokenInput').disabled=true;
+   setHouseholdActions(false);
    $('createInviteBtn').disabled=true;$('inviteEmailInput').disabled=true;$('generatedInvite').disabled=true;$('copyInviteBtn').disabled=true;$('importLegacyBtn').disabled=true;
    document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=true);
    status('目前登入帳號查不到家庭成員紀錄。為避免建立重複家庭，已暫停建立／加入操作。請重新整理或稍後重試；若仍出現，請回報此訊息。');
@@ -713,6 +724,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    await refreshLists();window.fdCalendarSetEvents([]);$('eventStatus').textContent='家庭成員資料尚未讀取成功，請勿建立新家庭。';return;
   }
   householdId=data[0].household_id;$('householdSetup').hidden=true;
+  setHouseholdActions(true);
   $('createInviteBtn').disabled=false;$('inviteEmailInput').disabled=false;$('generatedInvite').disabled=false;$('copyInviteBtn').disabled=false;$('importLegacyBtn').disabled=false;
   document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=false);
   await refreshLists();
