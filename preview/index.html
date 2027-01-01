@@ -377,6 +377,18 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   <div class="remote-row"><input id="inviteTokenInput" placeholder="輸入配偶提供的邀請碼"><button type="button" id="acceptInviteBtn">接受邀請</button></div>
   <div class="remote-status" id="remoteStatus"><span style="display:block;font-size:11px;opacity:.7;margin-bottom:4px">預覽版本標記：2.7.0-R5</span>登入後可建立家庭空間，或輸入邀請碼加入配偶建立的家庭。</div>
  </div>
+ <script>
+ (function(){
+  var statusNode=document.getElementById('remoteStatus');
+  var createButton=document.getElementById('createHouseholdBtn');
+  var acceptButton=document.getElementById('acceptInviteBtn');
+  var inviteInput=document.getElementById('inviteTokenInput');
+  if(statusNode)statusNode.textContent='R6 前端診斷：HTML 內嵌 JavaScript 已執行，正在等待家庭登入初始化。';
+  if(createButton)createButton.disabled=true;
+  if(acceptButton)acceptButton.disabled=true;
+  if(inviteInput)inviteInput.disabled=true;
+ })();
+ </script>
  <div id="householdTools" hidden>
   <div class="remote-row"><input id="inviteEmailInput" type="email" placeholder="配偶的 Email"><button type="button" id="createInviteBtn">產生邀請碼</button></div>
   <div class="remote-row"><input id="generatedInvite" readonly placeholder="邀請碼會顯示在這裡"><button type="button" id="copyInviteBtn">複製</button></div>
