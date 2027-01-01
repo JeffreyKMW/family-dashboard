@@ -404,6 +404,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  var now=new Date(),shown=new Date(now.getFullYear(),now.getMonth(),1),selected=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  var daysEl=document.getElementById('days'),label=document.getElementById('monthLabel');
  var calendarEvents=[];
+ window.fdCalendarGetMonth=function(){return new Date(shown.getFullYear(),shown.getMonth(),1)};
  function sameDay(a,b){return dateKey(a)===dateKey(b)}
  function renderAgenda(){
   var target=document.getElementById('agendaEvents');
@@ -476,8 +477,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   }
   renderAgenda();
  }
- document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
- document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
+ document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();if(window.fdCalendarMonthChanged)window.fdCalendarMonthChanged()};
+ document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();if(window.fdCalendarMonthChanged)window.fdCalendarMonthChanged()};
  document.getElementById('todayBtn').onclick=function(){
   var d=new Date();selected=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   shown=new Date(d.getFullYear(),d.getMonth(),1);render();
@@ -618,7 +619,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   window.fdCalendarSetEvents(data||[]);
   $('eventStatus').textContent='家庭共同行程已同步。私人 Apple 行事曆不會被讀取。';
  }
- function shownCalendarDate(){return new Date(new Date().getFullYear(),new Date().getMonth(),1)}
+ function shownCalendarDate(){return window.fdCalendarGetMonth?window.fdCalendarGetMonth():new Date(new Date().getFullYear(),new Date().getMonth(),1)}
+ window.fdCalendarMonthChanged=loadCalendarEvents;
  $('eventForm').addEventListener('submit',async function(e){
   e.preventDefault();
   if(!householdId){$('eventStatus').textContent='請先建立家庭空間或加入配偶的家庭。';return}
