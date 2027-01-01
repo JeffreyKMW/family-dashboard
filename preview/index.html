@@ -703,10 +703,14 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   if(!data||!data.length){
    householdId=null;
    $('householdSetup').hidden=false;
+   $('createHouseholdBtn').disabled=true;
+   $('acceptInviteBtn').disabled=true;
+   $('inviteTokenInput').disabled=true;
    $('createInviteBtn').disabled=true;$('inviteEmailInput').disabled=true;$('generatedInvite').disabled=true;$('copyInviteBtn').disabled=true;$('importLegacyBtn').disabled=true;
    document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=true);
-   dataStatus('目前尚未加入家庭；個人清單可先使用。建立家庭或接受邀請後即可啟用共用清單。');
-   await refreshLists();window.fdCalendarSetEvents([]);$('eventStatus').textContent='建立或加入家庭後即可使用家庭共同行事曆。';return;
+   status('目前登入帳號查不到家庭成員紀錄。為避免建立重複家庭，已暫停建立／加入操作。請重新整理或稍後重試；若仍出現，請回報此訊息。');
+   dataStatus('家庭資料讀取待確認；原有家庭資料未變更。');
+   await refreshLists();window.fdCalendarSetEvents([]);$('eventStatus').textContent='家庭成員資料尚未讀取成功，請勿建立新家庭。';return;
   }
   householdId=data[0].household_id;$('householdSetup').hidden=true;
   $('createInviteBtn').disabled=false;$('inviteEmailInput').disabled=false;$('generatedInvite').disabled=false;$('copyInviteBtn').disabled=false;$('importLegacyBtn').disabled=false;
