@@ -538,7 +538,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- let householdId=null, currentUser=null, realtimeChannel=null;
+ let householdId=null, currentUser=null, realtimeChannel=null, initSeq=0;
  function status(t){$('remoteStatus').textContent=t}
  function startRealtime(){
   const sb=window.fdSupabase;
@@ -553,16 +553,21 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  }
  function dataStatus(t){$('remoteDataStatus').textContent=t}
  async function init(){
+  const seq=++initSeq;
   const sb=window.fdSupabase;if(!sb)return;
   const {data:{session}}=await sb.auth.getSession();
+  if(seq!==initSeq)return;
   if(!session){$('remoteArea').hidden=true;return}
   currentUser=session.user;$('remoteArea').hidden=false;
   startRealtime();
   await loadHousehold();
  }
  async function loadHousehold(){
+  if(!currentUser)return;
+  const userId=currentUser.id;
   const sb=window.fdSupabase;
-  const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',currentUser.id).limit(1);
+  const {data,error}=await sb.from('household_members').select('household_id,role').eq('user_id',userId).limit(1);
+  if(!currentUser||currentUser.id!==userId)return;
   if(error){status('讀取家庭資料失敗：'+error.message);return}
   $('householdTools').hidden=false;
   if(!data||!data.length){
@@ -646,7 +651,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   if(!rows.length){const e=document.createElement('div');e.className='empty';e.textContent='目前沒有項目';target.append(e)}
  }
  window.fdRefreshLists=refreshLists;
- window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{if(realtimeChannel){window.fdSupabase.removeChannel(realtimeChannel);realtimeChannel=null;}currentUser=null;householdId=null;$('remoteArea').hidden=true}});
+ window.fdSupabase.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;setTimeout(init,0)}else{initSeq++;if(realtimeChannel){window.fdSupabase.removeChannel(realtimeChannel);realtimeChannel=null;}currentUser=null;householdId=null;$('remoteArea').hidden=true}});
 })();
 </script>
 
