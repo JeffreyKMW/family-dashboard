@@ -660,7 +660,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   a.href=url;a.download='family-dashboard-to-apple.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   $('calendarTransferStatus').textContent='已匯出 '+bundle.events.length+' 筆家庭行程（過去 90 天至未來 365 天）。請在捷徑中選取此 JSON 檔。';
  }
- function parseDashboardId(e){if(e.dashboard_id)return String(e.dashboard_id);const notes=String(e.notes||e.description||'');const m=notes.match(/\[FD-ID:([0-9a-f-]{36})\]/i);return m?m[1]:null}
+ function parseDashboardId(e){if(e.dashboard_id)return String(e.dashboard_id);const notes=String(e.notes||e.description||'');const start=notes.indexOf('[FD-ID:');if(start<0)return null;const end=notes.indexOf(']',start+7);if(end<0)return null;const id=notes.slice(start+7,end);return /^[0-9a-f-]{36}$/i.test(id)?id:null}
  async function importAppleBundle(file){
   if(!currentUser||!householdId){$('calendarTransferStatus').textContent='請先登入並加入家庭空間。';return}
   let bundle;try{bundle=JSON.parse(await file.text())}catch(e){$('calendarTransferStatus').textContent='檔案不是有效 JSON。';return}
@@ -674,7 +674,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    if(!title||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){skipped++;continue}
    const dashboardId=parseDashboardId(e);let match=dashboardId?existing.find(x=>x.id===dashboardId):null;
    if(!match)match=existing.find(x=>x.title===title&&new Date(x.starts_at).getTime()===start.getTime()&&new Date(x.ends_at).getTime()===end.getTime());
-   const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,description:String(e.description||e.notes||'').replace(/\[FD-ID:[0-9a-f-]{36}\]\s*/i,'').trim()||null,location:String(e.location||'').trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),all_day:!!e.all_day};
+   const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,description:String(e.description||e.notes||'').split('[FD-ID:').join('').trim()||null,location:String(e.location||'').trim()||null,starts_at:start.toISOString(),ends_at:end.toISOString(),all_day:!!e.all_day};
    const result=match?await window.fdSupabase.from('calendar_events').update(row).eq('id',match.id):await window.fdSupabase.from('calendar_events').insert(row);
    if(result.error){failed++;continue}if(match)updated++;else inserted++;
   }
