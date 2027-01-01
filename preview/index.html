@@ -508,7 +508,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   }
  };
  function tick(){var d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
- tick();setInterval(tick,30000);render();
+ tick();setInterval(tick,1000);render();
  document.getElementById('eventDate').value=dateKey(selected);
 
  function load(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
