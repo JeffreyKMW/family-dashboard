@@ -284,6 +284,21 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 [hidden]{display:none!important}
 
 
+
+.calendar-agenda{margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.calendar-agenda h3{font-size:13px;margin:0 0 7px}
+.event-form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.event-form input,.event-form textarea{min-width:0;width:100%;border:1px solid var(--line);border-radius:7px;padding:8px;font:inherit;font-size:12px}
+.event-form input:first-child,.event-form textarea{grid-column:1/-1}
+.event-form button{grid-column:1/-1;border:0;border-radius:7px;padding:9px;background:var(--accent);color:#fff;font-size:12px;font-weight:750}
+.event-row{display:flex;align-items:flex-start;gap:7px;padding:7px 0;border-bottom:1px solid #eef1f2;font-size:12px}
+.event-row>div{flex:1;min-width:0}.event-row strong{display:block;font-size:12px}.event-row small{color:var(--muted)}
+.event-row button{border:0;background:transparent;color:var(--muted);font-size:11px}
+.event-empty{font-size:11px;color:var(--muted);padding:5px 0}
+.day.has-events:after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:#3e7d68;margin-top:2px}
+.event-status{font-size:11px;color:var(--muted);min-height:16px}
+@media(max-width:759px){.event-form{grid-template-columns:1fr 1fr}}
+
 .remote-area{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .remote-area h3{font-size:13px;margin:0 0 8px}.remote-row{display:flex;gap:6px;margin:7px 0;flex-wrap:wrap}
 .remote-row input{flex:1;min-width:120px;border:1px solid var(--line);border-radius:7px;padding:9px;font-size:13px}
@@ -318,7 +333,21 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
     <label for="manualCopyValue">請長按下方日期並選擇「拷貝」：</label>
     <input id="manualCopyValue" type="text" readonly value="">
    </div>
-   <div class="hint">選取日期後，可複製日期並在 Apple 行事曆中搜尋；行程內容仍以 Apple 行事曆為準。</div>
+   <div class="hint">Apple 行事曆仍由夫妻各自管理私人行程；以下家庭共同行程由 Dashboard 雲端同步。</div>
+   <div class="calendar-agenda">
+    <h3 id="agendaLabel">選取日期的家庭行程</h3>
+    <div id="agendaEvents"><div class="event-empty">登入並加入家庭後，可查看共同行程。</div></div>
+    <form class="event-form" id="eventForm">
+     <input id="eventTitle" maxlength="100" placeholder="新增家庭行程名稱" aria-label="家庭行程名稱" required>
+     <input id="eventDate" type="date" aria-label="行程日期" required>
+     <input id="eventStart" type="time" value="09:00" aria-label="開始時間" required>
+     <input id="eventEnd" type="time" value="10:00" aria-label="結束時間" required>
+     <input id="eventLocation" maxlength="160" placeholder="地點（選填）" aria-label="行程地點">
+     <textarea id="eventDescription" rows="2" maxlength="500" placeholder="備註（選填）" aria-label="行程備註"></textarea>
+     <button type="submit">新增家庭共同行程</button>
+    </form>
+    <div class="event-status" id="eventStatus" aria-live="polite">加入家庭空間後即可新增共同行程。</div>
+   </div>
   </div></div>
  </section>
  <div class="side">
@@ -374,6 +403,30 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
 (function(){
  var now=new Date(),shown=new Date(now.getFullYear(),now.getMonth(),1),selected=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  var daysEl=document.getElementById('days'),label=document.getElementById('monthLabel');
+ var calendarEvents=[];
+ function sameDay(a,b){return dateKey(a)===dateKey(b)}
+ function renderAgenda(){
+  var target=document.getElementById('agendaEvents');
+  var heading=document.getElementById('agendaLabel');
+  if(!target)return;
+  heading.textContent='家庭行程｜'+selected.getFullYear()+'年'+(selected.getMonth()+1)+'月'+selected.getDate()+'日';
+  target.innerHTML='';
+  var rows=calendarEvents.filter(function(e){return sameDay(new Date(e.starts_at),selected)}).sort(function(a,b){return new Date(a.starts_at)-new Date(b.starts_at)});
+  if(!rows.length){var empty=document.createElement('div');empty.className='event-empty';empty.textContent='這一天目前沒有家庭共同行程。';target.appendChild(empty);return}
+  rows.forEach(function(e){
+   var row=document.createElement('div');row.className='event-row';
+   var body=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small');
+   var start=new Date(e.starts_at),end=new Date(e.ends_at);
+   title.textContent=e.title;
+   meta.textContent=(e.all_day?'全天':start.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})+'–'+end.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}))+(e.location?' · '+e.location:'')+(e.description?' · '+e.description:'');
+   body.append(title,meta);row.append(body);
+   var del=document.createElement('button');del.type='button';del.textContent='刪除';del.setAttribute('aria-label','刪除行程 '+e.title);
+   del.onclick=function(){if(window.fdDeleteCalendarEvent)window.fdDeleteCalendarEvent(e.id)};
+   row.append(del);target.append(row);
+  });
+ }
+ window.fdCalendarSetEvents=function(rows){calendarEvents=Array.isArray(rows)?rows:[];render();};
+
  function pad(n){return String(n).padStart(2,'0')}
  function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
  function render(){
@@ -400,6 +453,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    else{n=i-first+1;date=new Date(y,m,n)}
    if(date.toDateString()===new Date().toDateString())cls+=' today';
    if(dateKey(date)===dateKey(selected))cls+=' selected';
+   if(calendarEvents.some(function(e){return sameDay(new Date(e.starts_at),date)}))cls+=' has-events';
    var cell=document.createElement('button');
    cell.type='button';
    cell.className=cls;
@@ -420,6 +474,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    td.appendChild(cell);
    tbody.lastChild.appendChild(td);
   }
+  renderAgenda();
  }
  document.getElementById('prev').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render()};
  document.getElementById('next').onclick=function(){shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render()};
@@ -449,6 +504,8 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
  };
  function tick(){var d=new Date();document.getElementById('time').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});document.getElementById('date').textContent=d.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
  tick();setInterval(tick,30000);render();
+ document.getElementById('eventDate').value=dateKey(selected);
+
  function load(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
  function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){alert('目前瀏覽器無法儲存資料，請檢查 Safari 儲存空間或隱私設定。')}}
  function drawList(key,targetId){
@@ -552,6 +609,35 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    });
  }
  function dataStatus(t){$('remoteDataStatus').textContent=t}
+ async function loadCalendarEvents(){
+  if(!currentUser)return;
+  const start=new Date(shownCalendarDate().getFullYear(),shownCalendarDate().getMonth(),1);
+  const end=new Date(start.getFullYear(),start.getMonth()+1,1);
+  const {data,error}=await window.fdSupabase.from('calendar_events').select('id,title,description,location,starts_at,ends_at,all_day,scope,owner_id').eq('scope','shared').gte('starts_at',start.toISOString()).lt('starts_at',end.toISOString()).order('starts_at');
+  if(error){$('eventStatus').textContent='家庭行程讀取失敗：'+error.message;return}
+  window.fdCalendarSetEvents(data||[]);
+  $('eventStatus').textContent='家庭共同行程已同步。私人 Apple 行事曆不會被讀取。';
+ }
+ function shownCalendarDate(){return new Date(new Date().getFullYear(),new Date().getMonth(),1)}
+ $('eventForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!householdId){$('eventStatus').textContent='請先建立家庭空間或加入配偶的家庭。';return}
+  const date=$('eventDate').value,startTime=$('eventStart').value,endTime=$('eventEnd').value,title=$('eventTitle').value.trim();
+  if(!date||!startTime||!endTime||!title)return;
+  const starts=new Date(date+'T'+startTime+':00'),ends=new Date(date+'T'+endTime+':00');
+  if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts){$('eventStatus').textContent='結束時間必須晚於開始時間。';return}
+  const row={household_id:householdId,owner_id:currentUser.id,scope:'shared',title,description:$('eventDescription').value.trim()||null,location:$('eventLocation').value.trim()||null,starts_at:starts.toISOString(),ends_at:ends.toISOString(),all_day:false};
+  const {error}=await window.fdSupabase.from('calendar_events').insert(row);
+  if(error){$('eventStatus').textContent='新增行程失敗：'+error.message;return}
+  $('eventTitle').value='';$('eventLocation').value='';$('eventDescription').value='';
+  $('eventStatus').textContent='家庭共同行程已新增。';await loadCalendarEvents();
+ });
+ window.fdDeleteCalendarEvent=async function(id){
+  if(!confirm('確定刪除這筆家庭共同行程？'))return;
+  const {error}=await window.fdSupabase.from('calendar_events').delete().eq('id',id);
+  if(error){$('eventStatus').textContent='刪除失敗：'+error.message;return}
+  await loadCalendarEvents();
+ };
  async function init(){
   const seq=++initSeq;
   const sb=window.fdSupabase;if(!sb)return;
@@ -576,12 +662,13 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
    $('createInviteBtn').disabled=true;$('inviteEmailInput').disabled=true;$('generatedInvite').disabled=true;$('copyInviteBtn').disabled=true;$('importLegacyBtn').disabled=true;
    document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=true);
    dataStatus('目前尚未加入家庭；個人清單可先使用。建立家庭或接受邀請後即可啟用共用清單。');
-   await refreshLists();return;
+   await refreshLists();window.fdCalendarSetEvents([]);$('eventStatus').textContent='建立或加入家庭後即可使用家庭共同行事曆。';return;
   }
   householdId=data[0].household_id;$('householdSetup').hidden=true;
   $('createInviteBtn').disabled=false;$('inviteEmailInput').disabled=false;$('generatedInvite').disabled=false;$('copyInviteBtn').disabled=false;$('importLegacyBtn').disabled=false;
   document.querySelectorAll('#shared-todo,#shared-shopping').forEach(el=>el.hidden=false);
   await refreshLists();
+  await loadCalendarEvents();
  }
  $('createHouseholdBtn').onclick=async()=>{
   const {data,error}=await window.fdSupabase.rpc('create_household',{household_name:'我們的家庭'});
