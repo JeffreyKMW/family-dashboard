@@ -434,6 +434,7 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   var y=shown.getFullYear(),m=shown.getMonth();
   label.textContent=y+' 年 '+(m+1)+' 月';
   document.getElementById('selectedLabel').textContent='目前選取：'+selected.getFullYear()+'年'+(selected.getMonth()+1)+'月'+selected.getDate()+'日（'+['日','一','二','三','四','五','六'][selected.getDay()]+'）';
+  var eventDateInput=document.getElementById('eventDate');if(eventDateInput)eventDateInput.value=dateKey(selected);
   var copyStatus=document.getElementById('copyDateStatus');
   if(copyStatus)copyStatus.textContent='';
   daysEl.innerHTML='';
@@ -604,6 +605,9 @@ h2{font-size:16px;line-height:1.2;margin:0;font-weight:800}
   realtimeChannel=sb.channel('family-list-sync-'+currentUser.id)
    .on('postgres_changes',{event:'*',schema:'public',table:'list_items'},function(){
     if(currentUser)refreshLists();
+   })
+   .on('postgres_changes',{event:'*',schema:'public',table:'calendar_events'},function(){
+    if(currentUser&&householdId)loadCalendarEvents();
    })
    .subscribe(function(state){
     if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')dataStatus('即時同步連線中斷；重新整理頁面可重新連線。');
