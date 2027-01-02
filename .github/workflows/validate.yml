@@ -1,0 +1,64 @@
+name: Validate Family Dashboard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/dashboard-2.7.0]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate HTML and inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.external = False
+                  self.current = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.in_script = True
+                      self.external = any(k == "src" for k, _ in attrs)
+                      self.current = []
+              def handle_data(self, data):
+                  if self.in_script and not self.external:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.in_script:
+                      if not self.external:
+                          self.scripts.append("".join(self.current))
+                      self.in_script = False
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          parser = Scripts()
+          parser.feed(html)
+          Path("/tmp/inline-scripts.json").write_text(
+              __import__("json").dumps(parser.scripts), encoding="utf-8"
+          )
+          assert "<title>Family Dashboard 2.7.0</title>" in html, "Unexpected app title"
+          assert "service_role" not in html.lower(), "Service role credential must never be in frontend code"
+          print(f"Found {len(parser.scripts)} inline script block(s).")
+          PY
+          node - <<'JS'
+          const fs = require('fs');
+          const scripts = JSON.parse(fs.readFileSync('/tmp/inline-scripts.json', 'utf8'));
+          const vm = require('vm');
+          scripts.forEach((source, index) => {
+            new vm.Script(source, { filename: `inline-script-${index + 1}.js` });
+          });
+          console.log('All inline JavaScript blocks parse successfully.');
+          JS
